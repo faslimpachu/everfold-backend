@@ -8,7 +8,6 @@
 name: everfold
 
 x-api: &api
-  build: { context: ../.., dockerfile: infrastructure/docker/api.Dockerfile }
   image: everfold-api
   restart: unless-stopped
   env_file: .env.production
@@ -60,10 +59,13 @@ services:
 
   api:
     <<: *api
+    # the only service that builds the image; the worker reuses it (building it twice at once clashes)
+    build: { context: ../.., dockerfile: infrastructure/docker/api.Dockerfile }
     mem_limit: 600m       # 2 gunicorn processes + headroom for large photo uploads
 
   worker:
     <<: *api
+    pull_policy: never    # built locally by the api service, never downloaded
     # Celery worker with the scheduler (beat) inside: exactly one instance, so scheduled jobs never run twice.
     command: ["celery", "-A", "config", "worker", "-B", "--loglevel=INFO", "-Q", "default,pdf", "--concurrency=1",
               "--schedule", "/tmp/celerybeat-schedule"]
