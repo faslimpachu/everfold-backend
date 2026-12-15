@@ -1,0 +1,161 @@
+# EVERFOLD API + worker on Render (Blueprint). Storefront: Vercel (apps/web/vercel.json). Database: Neon.
+# Files: Cloudflare R2. See docs/deploy-vercel-render.md before applying; nothing here is created until
+# someone connects this repository in the Render dashboard and approves the Blueprint (paid plans below).
+#
+# Sizing (measured locally, docs/launch-plan-v2.md section 7):
+#   API: Django ~60 MB per gunicorn worker at idle; 2 workers fit the 512 MB "starter" plan.
+#   Worker at launch (ordering off): no PDFs are rendered; it runs CMS revalidation, notifications outbox and the
+#   daily guest purge, ~180 MB (worker parent + child + embedded beat, ~60 MB each). "starter" 512 MB is enough.
+#   BEFORE turning ordering on: one PDF render peaks at ~340 MB measured (13 pages, 6-13 photos, 300 dpi), which
+#   puts the worker at ~460 MB of 512 MB, and worst-case photos are not profiled. Move it to "standard" (2 GB)
+#   then, or profile large photos first. The child is replaced after any task that leaves it above 300 MB.
+# Secrets and deployment-specific values are `sync: false`: Render asks for them when the Blueprint is applied.
+# Never commit real values.
+
+services:
+  - type: web
+    name: everfold-api
+    runtime: docker
+    plan: starter
+    region: singapore            # same region as the Neon database and Vercel functions (sin1)
+    dockerfilePath: ./infrastructure/docker/api.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health/          # liveness only: must not wake the database every few seconds
+    preDeployCommand: python manage.py migrate --noinput
+    autoDeploy: false                          # deploy deliberately after CI passes
+    envVars:
+      - fromGroup: everfold-api-shared
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: TRUSTED_PROXY_HOPS                # Render's proxy appends one X-Forwarded-For entry (verify on staging)
+        value: "1"
+
+  - type: worker
+    name: everfold-worker
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./infrastructure/docker/api.Dockerfile
+    dockerContext: .
+    # One instance only: beat (-B) runs inside it, so scheduled jobs are not duplicated.
+    dockerCommand: celery -A config worker -B --loglevel=INFO -Q default,pdf --concurrency=1 --schedule /tmp/celerybeat-schedule
+    autoDeploy: false
+    envVars:
+      - fromGroup: everfold-api-shared
+      - key: CELERY_WORKER_MAX_MEMORY_PER_CHILD_KB
+        value: "300000"
+
+  - type: keyvalue
+    name: everfold-redis
+    plan: starter                # 256 MB with disk persistence. Free Key Value is memory-only: queued jobs are lost on restart.
+    region: singapore
+    maxmemoryPolicy: noeviction  # a full queue must refuse new jobs, never silently drop queued ones
+    ipAllowList: []              # reachable only from services in this workspace
+
+envVarGroups:
+  - name: everfold-api-shared
+    envVars:
+      # --- environment ---
+      - key: ENVIRONMENT
+        value: production        # use "staging" for the staging Blueprint (noindex, separate database/buckets)
+      - key: DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: LOG_LEVEL
+        value: INFO
+      # --- launch scope: ordering, OTP, payments, WhatsApp and email stay off ---
+      - key: COMMERCE_ENABLED
+        value: "false"
+      - key: OTP_TEST_MODE
+        value: "false"
+      # --- customer messages: WhatsApp only (login codes, payment, printing, delivery) ---
+      - key: NOTIFICATION_CHANNELS
+        value: whatsapp          # whatsapp,email to also send emails from care@everfolds.shop
+      - key: OTP_PROVIDER
+        value: whatsapp
+      - key: WHATSAPP_PROVIDER
+        value: meta
+      - key: WHATSAPP_MESSAGE_MODE
+        value: template          # Meta-approved templates (manage.py whatsapp_templates --submit)
+      - key: WHATSAPP_OTP_TEMPLATE
+        value: login_code
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_BUSINESS_ACCOUNT_ID
+        sync: false
+      # --- customer email (off for now): sent from care@everfolds.shop ---
+      - key: EMAIL_PROVIDER
+        value: console           # set to smtp (or resend) together with the mailbox details below
+      - key: DEFAULT_FROM_EMAIL
+        value: Everfold <care@everfolds.shop>
+      - key: EMAIL_REPLY_TO
+        value: care@everfolds.shop
+      - key: EMAIL_HOST          # your mail host's SMTP server
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"             # 465 for SSL
+      - key: EMAIL_HOST_USER     # usually care@everfolds.shop
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      # --- hosts (no domain is assumed: fill in the real ones) ---
+      - key: ALLOWED_HOSTS       # e.g. everfold-api.onrender.com,api.<your-domain>
+        sync: false
+      - key: SITE_URL            # the storefront's public https URL
+        sync: false
+      - key: API_URL             # this API's public https URL
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: STOREFRONT_REVALIDATE_URL   # <SITE_URL>/api/revalidate
+        sync: false
+      - key: STOREFRONT_REVALIDATE_SECRET
+        sync: false              # same value as REVALIDATE_SECRET on Vercel
+      - key: EDGE_PROXY_SECRET
+        sync: false              # same value as EDGE_PROXY_SECRET on Vercel; 24+ random characters
+      # --- database (Neon, pooled host) ---
+      - key: DATABASE_URL        # postgresql://...-pooler.<region>.aws.neon.tech/...?sslmode=require
+        sync: false
+      - key: DB_POOLED
+        value: "true"
+      - key: DB_CONN_MAX_AGE
+        value: "0"               # PgBouncer (Neon pooler) owns the connections
+      # --- queue / cache ---
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: everfold-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: everfold-redis
+          property: connectionString
+      # --- files: Cloudflare R2 ---
+      - key: PRIVATE_STORAGE_BACKEND
+        value: s3
+      - key: S3_REGION
+        value: auto
+      - key: S3_SERVER_SIDE_ENCRYPTION
+        value: ""                # R2 encrypts at rest itself
+      - key: S3_ENDPOINT_URL     # https://<account-id>.r2.cloudflarestorage.com
+        sync: false
+      - key: S3_BUCKET           # PRIVATE bucket: no public access, no custom domain
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: PUBLIC_STORAGE_BACKEND
+        value: s3
+      - key: PUBLIC_S3_BUCKET    # public bucket with a custom domain (template images, site photos)
+        sync: false
+      - key: PUBLIC_MEDIA_CDN_DOMAIN
+        sync: false
+      - key: PUBLIC_MEDIA_URL    # https://<media domain>/
+        sync: false

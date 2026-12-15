@@ -1,0 +1,21 @@
+# Lint for real bugs and risky patterns; formatting is not enforced.
+line-length = 160
+target-version = "py312"
+extend-exclude = ["var", "**/migrations/*.py", ".venv"]
+
+[lint]
+select = ["F", "E9", "B", "S", "DJ", "PL", "UP", "BLE"]
+ignore = [
+  "S101",   # assert is fine in tests and for invariants
+  "S311",   # random is used for non-security things (sample data)
+  "B904",   # raise ... from inside except: style
+  "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR2004", "PLC0415",  # size/complexity/magic numbers/local imports
+  "UP",     # modernisation suggestions only
+  "DJ001", "DJ008", "DJ012",  # model style
+  "PLW2901", "PLW0603",
+]
+
+[lint.per-file-ignores]
+"**/tests/*" = ["S", "PL", "B", "BLE"]
+"conftest.py" = ["S", "PL"]
+"**/management/commands/*" = ["S", "BLE"]

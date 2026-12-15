@@ -1,0 +1,41 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+# secrets, at any depth
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+apps/api/var/
+apps/api/db.sqlite3
+apps/api/staticfiles/
+apps/web/public/fonts/
+.DS_Store
+
+# extra Next.js build/dev output folders
+.next-*/
+apps/web/.next-*/
+# logs and local databases
+*.log
+*.sqlite3
+*.dump
+# deployment secrets and catalogue exports (contain no customer data, but are build artefacts)
+deploy/oracle/.env.production
+deploy/oracle/import/*.json
+deploy/oracle/import/*.tar.gz
+# third-party reference screenshots: not ours to publish
+ui reference/
+# large design source material (173 MB): keep out of git; back up separately or use Git LFS
+docs/collections/
+# editor/tooling
+.claude/settings.local.json

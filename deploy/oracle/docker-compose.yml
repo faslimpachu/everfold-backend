@@ -1,0 +1,105 @@
+# Everfold on one server (Oracle Cloud Always Free, or any Linux VM with Docker).
+# Only Caddy is reachable from the internet (ports 80/443, automatic HTTPS). The storefront proxies
+# /api/v1 and /media to the API internally; nothing else is exposed.
+#
+#   cp .env.production.example .env.production   (fill it in; never commit it)
+#   ./deploy.sh
+name: everfold
+
+x-api: &api
+  build: { context: ../.., dockerfile: infrastructure/docker/api.Dockerfile }
+  image: everfold-api
+  restart: unless-stopped
+  env_file: .env.production
+  environment:
+    DATABASE_URL: postgres://everfold:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}@postgres:5432/everfold
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    CELERY_TASK_ALWAYS_EAGER: "false"
+    PRIVATE_STORAGE_LOCAL_ROOT: /data/private
+    PUBLIC_MEDIA_ROOT: /data/public-media
+    STOREFRONT_REVALIDATE_URL: http://web:3000/api/revalidate
+  volumes:
+    - privatedata:/data/private
+    - publicmedia:/data/public-media
+    - ./import:/import:ro
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: everfold
+      POSTGRES_USER: everfold
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U everfold"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  api:
+    <<: *api
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "120", "--access-logfile", "-"]
+
+  worker:
+    <<: *api
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "-Q", "default,pdf", "--concurrency=2"]
+    healthcheck: { disable: true }
+
+  beat:
+    <<: *api
+    command: ["celery", "-A", "config", "beat", "--loglevel=INFO", "--schedule", "/tmp/celerybeat-schedule"]
+    healthcheck: { disable: true }
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/web.Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN:?set SITE_DOMAIN in .env.production}
+        NEXT_PUBLIC_ENVIRONMENT: ${PUBLIC_ENVIRONMENT:-staging}
+        NEXT_PUBLIC_COMMERCE_ENABLED: ${COMMERCE_ENABLED:-false}
+        NEXT_PUBLIC_TOUR_ENABLED: ${TOUR_ENABLED:-false}
+    image: everfold-web
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:?set STOREFRONT_REVALIDATE_SECRET in .env.production}
+      # Without it the API sees every visitor as the storefront container (one shared rate limit).
+      EDGE_PROXY_SECRET: ${EDGE_PROXY_SECRET:-}
+    depends_on: [api]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on: [web]
+
+volumes:
+  pgdata:
+  redisdata:
+  privatedata:
+  publicmedia:
+  caddydata:
+  caddyconfig:

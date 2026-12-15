@@ -1,0 +1,19 @@
+**/node_modules
+**/.next
+**/.next-*
+.git
+.claude
+docs/collections
+ui reference
+**/.venv
+**/__pycache__
+**/var
+apps/web/test-results
+apps/web/playwright-report
+# Secrets: at every depth (e.g. apps/api/.env holds live API keys). Never baked into an image.
+**/.env
+**/.env.*
+!**/.env.example
+**/*.sqlite3
+deploy/oracle/.env.production
+*.log

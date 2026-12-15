@@ -1,0 +1,21 @@
+# Automatic HTTPS (Let's Encrypt) for SITE_DOMAIN. Works behind Cloudflare's proxy with SSL mode "Full (strict)".
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_DOMAIN}, www.{$SITE_DOMAIN} {
+	@www host www.{$SITE_DOMAIN}
+	redir @www https://{$SITE_DOMAIN}{uri} permanent
+
+	encode zstd gzip
+	request_body {
+		max_size 30MB
+	}
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+	reverse_proxy web:3000 {
+		header_up X-Forwarded-Proto https
+	}
+}

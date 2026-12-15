@@ -1,0 +1,165 @@
+{
+  "comment": "Default studio resource library. Seeded into the DesignResource table (admin-manageable); the editor merges DB resources over these defaults. All graphics are original simple vector paths (viewBox units).",
+  "categories": [
+    { "id": "calendar", "label": "Calendar", "description": "Wall, desk and planner calendars from Product Management", "usesProducts": true, "sizes": [] },
+    { "id": "poster", "label": "Poster", "description": "Prints and wall art", "sizes": [
+      { "label": "A4 portrait", "w": 210, "h": 297 }, { "label": "A3 portrait", "w": 297, "h": 420 }, { "label": "A2 portrait", "w": 420, "h": 594 }, { "label": "12 × 18 in", "w": 304.8, "h": 457.2 } ] },
+    { "id": "social", "label": "Social media", "description": "Posts and stories (exported as images)", "sizes": [
+      { "label": "Square post 1080 px", "w": 91.44, "h": 91.44, "dpi": 300 }, { "label": "Portrait post 1080×1350", "w": 91.44, "h": 114.3 }, { "label": "Story 1080×1920", "w": 91.44, "h": 162.56 } ] },
+    { "id": "invitation", "label": "Invitation", "description": "Weddings, birthdays and events", "sizes": [
+      { "label": "5 × 7 in", "w": 127, "h": 177.8 }, { "label": "A5", "w": 148, "h": 210 }, { "label": "Square 6 in", "w": 152.4, "h": 152.4 } ] },
+    { "id": "card", "label": "Greeting card", "description": "Flat cards and folded fronts", "sizes": [
+      { "label": "A6", "w": 105, "h": 148 }, { "label": "5 × 7 in", "w": 127, "h": 177.8 } ] },
+    { "id": "photo", "label": "Photo design", "description": "Collages and photo layouts", "sizes": [
+      { "label": "4 × 6 in", "w": 101.6, "h": 152.4 }, { "label": "8 × 10 in", "w": 203.2, "h": 254 }, { "label": "A4 landscape", "w": 297, "h": 210 } ] },
+    { "id": "gift", "label": "Gift design", "description": "Gift cards, tags and wraps", "sizes": [
+      { "label": "Gift card 85 × 55", "w": 85, "h": 55 }, { "label": "Gift tag 50 × 90", "w": 50, "h": 90 } ] },
+    { "id": "promo", "label": "Promotional", "description": "Flyers and in-store creatives", "sizes": [
+      { "label": "A5 flyer", "w": 148, "h": 210 }, { "label": "A4 flyer", "w": 210, "h": 297 }, { "label": "DL 99 × 210", "w": 99, "h": 210 } ] },
+    { "id": "custom", "label": "Custom", "description": "Any size", "sizes": [] }
+  ],
+  "fontCombos": [
+    { "id": "luxury-editorial", "category": "Luxury Editorial", "name": "Atelier", "heading": "Instrument Serif", "subheading": "Manrope", "body": "Manrope", "accent": "Great Vibes", "headingSize": 54, "subSize": 11, "bodySize": 10, "headingSpacing": -0.5, "subSpacing": 3.5, "lineHeight": 1.15, "subUppercase": true, "usage": "Covers, premium product titles" },
+    { "id": "minimal-modern", "category": "Minimal Modern", "name": "Gallery", "heading": "Manrope", "subheading": "Manrope", "body": "Inter", "headingWeight": "bold", "headingSize": 40, "subSize": 10, "bodySize": 9.5, "headingSpacing": -1, "subSpacing": 2.5, "lineHeight": 1.2, "subUppercase": true, "usage": "Clean posters and corporate" },
+    { "id": "elegant-wedding", "category": "Elegant Wedding", "name": "Vows", "heading": "Cormorant Garamond", "subheading": "Cinzel", "body": "Cormorant Garamond", "accent": "Great Vibes", "headingSize": 48, "subSize": 10, "bodySize": 12, "headingSpacing": 0, "subSpacing": 4, "lineHeight": 1.25, "subUppercase": true, "usage": "Invitations, anniversaries" },
+    { "id": "vintage-classic", "category": "Vintage Classic", "name": "Heirloom", "heading": "Libre Baskerville", "subheading": "Josefin Sans", "body": "Libre Baskerville", "headingSize": 38, "subSize": 10, "bodySize": 10, "headingSpacing": 0, "subSpacing": 3, "lineHeight": 1.3, "subUppercase": true, "usage": "Heritage, family archives" },
+    { "id": "contemporary", "category": "Contemporary", "name": "Studio", "heading": "DM Serif Display", "subheading": "DM Sans", "body": "DM Sans", "headingSize": 46, "subSize": 11, "bodySize": 10, "headingSpacing": -0.5, "subSpacing": 1.5, "lineHeight": 1.2, "subUppercase": false, "usage": "Modern gifting" },
+    { "id": "family", "category": "Family", "name": "Home", "heading": "Lora", "subheading": "Plus Jakarta Sans", "body": "Plus Jakarta Sans", "accent": "Caveat", "headingSize": 40, "subSize": 11, "bodySize": 10, "headingSpacing": 0, "subSpacing": 1, "lineHeight": 1.3, "subUppercase": false, "usage": "Family calendars, photo books" },
+    { "id": "travel", "category": "Travel", "name": "Wanderer", "heading": "Bebas Neue", "subheading": "Manrope", "body": "Manrope", "accent": "Caveat", "headingSize": 60, "subSize": 10, "bodySize": 10, "headingSpacing": 2, "subSpacing": 3, "lineHeight": 1.05, "subUppercase": true, "usage": "Travel posters, adventure calendars" },
+    { "id": "artistic", "category": "Artistic", "name": "Atelier Script", "heading": "Dancing Script", "subheading": "Josefin Sans", "body": "Lora", "headingSize": 50, "subSize": 10, "bodySize": 10, "headingSpacing": 0, "subSpacing": 3, "lineHeight": 1.2, "subUppercase": true, "usage": "Art prints, love themes" },
+    { "id": "corporate", "category": "Corporate", "name": "Boardroom", "heading": "Plus Jakarta Sans", "subheading": "Inter", "body": "Inter", "headingWeight": "bold", "headingSize": 34, "subSize": 10, "bodySize": 9.5, "headingSpacing": -0.5, "subSpacing": 1.5, "lineHeight": 1.25, "subUppercase": true, "usage": "Corporate calendars, reports" },
+    { "id": "festive", "category": "Festive", "name": "Utsav", "heading": "Cinzel", "subheading": "Cormorant Garamond", "body": "Cormorant Garamond", "accent": "Great Vibes", "headingSize": 42, "subSize": 13, "bodySize": 12, "headingSpacing": 3, "subSpacing": 1, "lineHeight": 1.2, "subUppercase": false, "usage": "Onam, Vishu, Diwali, Christmas" },
+    { "id": "photography", "category": "Photography", "name": "Contact Sheet", "heading": "Abril Fatface", "subheading": "Manrope", "body": "Manrope", "headingSize": 52, "subSize": 9, "bodySize": 9, "headingSpacing": 0, "subSpacing": 4, "lineHeight": 1.1, "subUppercase": true, "usage": "Large photographic headlines" }
+  ],
+  "textPresets": [
+    { "id": "editorial-headline", "name": "Editorial headline", "w": 0.8, "items": [
+      { "role": "sub", "text": "ISSUE NO. 27", "y": 0, "h": 0.12, "size": 9, "spacing": 4, "font": "sub", "align": "left" },
+      { "role": "head", "text": "The quiet hours", "y": 0.14, "h": 0.6, "size": 54, "font": "head", "align": "left", "lineHeight": 1 },
+      { "role": "body", "text": "Moments worth keeping, one month at a time.", "y": 0.78, "h": 0.2, "size": 10, "font": "body", "align": "left" } ] },
+    { "id": "luxury-title", "name": "Luxury title", "w": 0.7, "items": [
+      { "role": "head", "text": "Maison", "y": 0, "h": 0.62, "size": 56, "font": "head", "align": "center", "spacing": 6, "uppercase": true },
+      { "role": "sub", "text": "EST. 2027", "y": 0.7, "h": 0.2, "size": 9, "spacing": 6, "font": "sub", "align": "center" } ] },
+    { "id": "serif-heading", "name": "Elegant serif heading", "w": 0.75, "items": [
+      { "role": "head", "text": "Our Family Year", "y": 0, "h": 0.65, "size": 44, "font": "head", "align": "center" },
+      { "role": "sub", "text": "twenty twenty-seven", "y": 0.7, "h": 0.25, "size": 12, "font": "accent", "align": "center" } ] },
+    { "id": "minimal-type", "name": "Minimal label", "w": 0.5, "items": [
+      { "role": "sub", "text": "COLLECTION", "y": 0, "h": 0.35, "size": 9, "spacing": 5, "font": "sub", "align": "left" },
+      { "role": "head", "text": "Seasons", "y": 0.38, "h": 0.6, "size": 28, "font": "head", "align": "left" } ] },
+    { "id": "magazine", "name": "Magazine cover title", "w": 0.9, "items": [
+      { "role": "head", "text": "KERALA", "y": 0, "h": 0.6, "size": 86, "font": "head", "align": "center", "spacing": 4, "uppercase": true },
+      { "role": "sub", "text": "Backwaters · Monsoon · Home", "y": 0.66, "h": 0.2, "size": 11, "spacing": 2, "font": "sub", "align": "center" } ] },
+    { "id": "photo-headline", "name": "Large photographic headline", "w": 0.9, "items": [
+      { "role": "head", "text": "Golden hour", "y": 0, "h": 0.8, "size": 72, "font": "head", "align": "left", "lineHeight": 0.95, "color": "#FFFFFF" },
+      { "role": "sub", "text": "MUNNAR, 2026", "y": 0.82, "h": 0.15, "size": 9, "spacing": 4, "font": "sub", "align": "left", "color": "#FFFFFF" } ] },
+    { "id": "wedding", "name": "Wedding names", "w": 0.75, "items": [
+      { "role": "sub", "text": "TOGETHER WITH THEIR FAMILIES", "y": 0, "h": 0.12, "size": 8, "spacing": 3, "font": "sub", "align": "center" },
+      { "role": "head", "text": "Anjali & Rahul", "y": 0.15, "h": 0.5, "size": 46, "font": "accent", "align": "center" },
+      { "role": "body", "text": "Saturday, 14 February 2027 · Kochi", "y": 0.72, "h": 0.2, "size": 11, "font": "body", "align": "center" } ] },
+    { "id": "vintage", "name": "Vintage lettering", "w": 0.7, "items": [
+      { "role": "sub", "text": "- SINCE -", "y": 0, "h": 0.18, "size": 9, "spacing": 4, "font": "sub", "align": "center" },
+      { "role": "head", "text": "The Menons", "y": 0.2, "h": 0.55, "size": 40, "font": "head", "align": "center" },
+      { "role": "sub", "text": "1987 · TRIVANDRUM", "y": 0.8, "h": 0.18, "size": 9, "spacing": 4, "font": "sub", "align": "center" } ] },
+    { "id": "geometric", "name": "Modern geometric title", "w": 0.8, "items": [
+      { "role": "head", "text": "2027", "y": 0, "h": 0.7, "size": 96, "font": "head", "align": "left", "weight": "bold", "spacing": -2 },
+      { "role": "sub", "text": "A YEAR IN PICTURES", "y": 0.74, "h": 0.2, "size": 10, "spacing": 5, "font": "sub", "align": "left" } ] },
+    { "id": "script-accent", "name": "Script accent", "w": 0.5, "items": [
+      { "role": "head", "text": "with love", "y": 0, "h": 1, "size": 36, "font": "accent", "align": "center" } ] },
+    { "id": "month-date", "name": "Month & date typography", "w": 0.6, "items": [
+      { "role": "head", "text": "14", "y": 0, "h": 0.6, "size": 80, "font": "head", "align": "left", "lineHeight": 0.9 },
+      { "role": "sub", "text": "FEBRUARY · SUNDAY", "y": 0.66, "h": 0.2, "size": 9, "spacing": 4, "font": "sub", "align": "left" } ] },
+    { "id": "quote", "name": "Quote layout", "w": 0.75, "items": [
+      { "role": "head", "text": "“Home is where our story begins.”", "y": 0, "h": 0.72, "size": 28, "font": "head", "align": "center", "lineHeight": 1.2 },
+      { "role": "sub", "text": "- UNKNOWN", "y": 0.78, "h": 0.18, "size": 9, "spacing": 3, "font": "sub", "align": "center" } ] },
+    { "id": "caption", "name": "Photo caption", "w": 0.45, "items": [
+      { "role": "body", "text": "Fort Kochi, December", "y": 0, "h": 0.5, "size": 9, "font": "body", "align": "left" },
+      { "role": "sub", "text": "PHOTOGRAPHED BY AMMA", "y": 0.52, "h": 0.4, "size": 7, "spacing": 2.5, "font": "sub", "align": "left" } ] },
+    { "id": "message", "name": "Personal message", "w": 0.7, "items": [
+      { "role": "head", "text": "Dear Achan,", "y": 0, "h": 0.3, "size": 22, "font": "accent", "align": "left" },
+      { "role": "body", "text": "Every month of this calendar holds a memory we made together. Happy birthday.", "y": 0.32, "h": 0.66, "size": 11, "font": "body", "align": "left", "lineHeight": 1.45 } ] },
+    { "id": "festive", "name": "Festive greeting", "w": 0.8, "items": [
+      { "role": "sub", "text": "WISHING YOU A", "y": 0, "h": 0.15, "size": 9, "spacing": 5, "font": "sub", "align": "center" },
+      { "role": "head", "text": "Happy Onam", "y": 0.18, "h": 0.55, "size": 48, "font": "accent", "align": "center" },
+      { "role": "body", "text": "from all of us", "y": 0.76, "h": 0.2, "size": 11, "font": "body", "align": "center" } ] }
+  ],
+  "palettes": [
+    { "id": "neutral", "category": "Neutral", "name": "Linen", "colors": ["#F7F3EC", "#E6DED1", "#B8AD9E", "#6F665C", "#2A211B"] },
+    { "id": "pastel", "category": "Pastel", "name": "Morning", "colors": ["#F6E7E3", "#E9EFE4", "#E4EAF2", "#F3ECD8", "#8A8178"] },
+    { "id": "earth", "category": "Earth tones", "name": "Terracotta", "colors": ["#F3E9DC", "#D9A47E", "#B5643C", "#6E4B32", "#2F2A24"] },
+    { "id": "luxury", "category": "Luxury", "name": "Noir & champagne", "colors": ["#14110F", "#2A211B", "#8C5A2B", "#C9A86A", "#E6D5B8"] },
+    { "id": "vintage", "category": "Vintage", "name": "Sepia archive", "colors": ["#F1E6D0", "#D8C3A0", "#A27F57", "#5D4630", "#2E2418"] },
+    { "id": "vibrant", "category": "Modern vibrant", "name": "Market", "colors": ["#FFF8EF", "#FF6B3D", "#1F6FEB", "#FFC53D", "#111111"] },
+    { "id": "wedding", "category": "Wedding", "name": "Ivory & sage", "colors": ["#FBF8F2", "#E9E3D5", "#B7C4A8", "#7D8B6A", "#3E4237"] },
+    { "id": "celebration", "category": "Celebration", "name": "Confetti", "colors": ["#FFF6E9", "#F2B33D", "#E05A47", "#3F8E7A", "#2B2D42"] },
+    { "id": "indian-festive", "category": "Indian festive", "name": "Marigold", "colors": ["#FFF4DE", "#F7A41D", "#D9481C", "#8E1B3A", "#2D5A27"] },
+    { "id": "kerala", "category": "Kerala-inspired", "name": "Kasavu & backwater", "colors": ["#FBF7EC", "#E7D7A8", "#C9A227", "#2F6B4F", "#1C3A2E"] },
+    { "id": "monsoon", "category": "Kerala-inspired", "name": "Monsoon", "colors": ["#EEF2EE", "#A9BFB2", "#5E8C77", "#2E5045", "#16241F"] }
+  ],
+  "styles": [
+    { "id": "quiet-luxury", "name": "Quiet Luxury", "palette": "luxury", "fontCombo": "luxury-editorial", "background": "#F7F3EC", "text": "#2A211B", "accent": "#8C5A2B", "muted": "#7D7368", "decor": "rule-diamond" },
+    { "id": "modern-editorial", "name": "Modern Editorial", "palette": "neutral", "fontCombo": "photography", "background": "#FFFFFF", "text": "#111111", "accent": "#B5643C", "muted": "#6E6E6E", "decor": "rule" },
+    { "id": "scandi", "name": "Scandinavian Minimal", "palette": "neutral", "fontCombo": "minimal-modern", "background": "#F4F2EE", "text": "#2B2B2B", "accent": "#7D8B6A", "muted": "#8E8A84", "decor": null },
+    { "id": "warm-earth", "name": "Warm Earth", "palette": "earth", "fontCombo": "contemporary", "background": "#F3E9DC", "text": "#2F2A24", "accent": "#B5643C", "muted": "#8A7360", "decor": "sprig" },
+    { "id": "vintage-heritage", "name": "Vintage Heritage", "palette": "vintage", "fontCombo": "vintage-classic", "background": "#F1E6D0", "text": "#2E2418", "accent": "#A27F57", "muted": "#6E5A42", "decor": "laurel-rule" },
+    { "id": "botanical", "name": "Botanical", "palette": "wedding", "fontCombo": "elegant-wedding", "background": "#FBF8F2", "text": "#3E4237", "accent": "#7D8B6A", "muted": "#8A9080", "decor": "leaf" },
+    { "id": "contemporary-neutral", "name": "Contemporary Neutral", "palette": "neutral", "fontCombo": "contemporary", "background": "#EFEAE2", "text": "#2A2724", "accent": "#6F665C", "muted": "#8E877E", "decor": null },
+    { "id": "indian-festive", "name": "Indian Festive", "palette": "indian-festive", "fontCombo": "festive", "background": "#FFF4DE", "text": "#4A1424", "accent": "#D9481C", "muted": "#8E5A2B", "decor": "lamp" },
+    { "id": "kerala-heritage", "name": "Kerala Heritage", "palette": "kerala", "fontCombo": "festive", "background": "#FBF7EC", "text": "#1C3A2E", "accent": "#C9A227", "muted": "#5E6B57", "decor": "kasavu" },
+    { "id": "romantic", "name": "Romantic", "palette": "pastel", "fontCombo": "artistic", "background": "#FFF9F8", "text": "#3B2A2E", "accent": "#B5475B", "muted": "#8E7479", "decor": "heart" },
+    { "id": "family-moments", "name": "Family Moments", "palette": "pastel", "fontCombo": "family", "background": "#FFFDF8", "text": "#26323A", "accent": "#2F6F73", "muted": "#6B7A80", "decor": null },
+    { "id": "modern-corporate", "name": "Modern Corporate", "palette": "neutral", "fontCombo": "corporate", "background": "#FFFFFF", "text": "#1C2B39", "accent": "#1F4E79", "muted": "#5F6B76", "decor": "rule" }
+  ],
+  "frames": [
+    { "id": "square", "name": "Square", "mask": "rect", "ratio": 1 },
+    { "id": "portrait", "name": "Rectangle 4:5", "mask": "rect", "ratio": 0.8 },
+    { "id": "landscape", "name": "Rectangle 3:2", "mask": "rect", "ratio": 1.5 },
+    { "id": "rounded", "name": "Rounded", "mask": "rect", "ratio": 1, "radius": 0.12 },
+    { "id": "circle", "name": "Circle", "mask": "circle", "ratio": 1 },
+    { "id": "oval", "name": "Oval", "mask": "ellipse", "ratio": 0.75 },
+    { "id": "arch", "name": "Arch", "mask": "arch", "ratio": 0.72 },
+    { "id": "hexagon", "name": "Hexagon", "mask": "hexagon", "ratio": 1 },
+    { "id": "diamond", "name": "Diamond", "mask": "diamond", "ratio": 1 },
+    { "id": "star", "name": "Star", "mask": "star", "ratio": 1 },
+    { "id": "triangle", "name": "Triangle", "mask": "triangle", "ratio": 1 },
+    { "id": "polaroid", "name": "Polaroid", "mask": "rect", "ratio": 1, "polaroid": true },
+    { "id": "bordered", "name": "Mat border", "mask": "rect", "ratio": 0.8, "border": 0.04 }
+  ],
+  "grids": [
+    { "id": "2-col", "name": "Two columns", "category": "Multi-column", "cells": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]] },
+    { "id": "3-col", "name": "Three columns", "category": "Multi-column", "cells": [[0, 0, 0.3333, 1], [0.3333, 0, 0.3334, 1], [0.6667, 0, 0.3333, 1]] },
+    { "id": "2-row", "name": "Two rows", "category": "Rectangular", "cells": [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]] },
+    { "id": "2x2", "name": "2 × 2", "category": "Square", "cells": [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]] },
+    { "id": "3x3", "name": "3 × 3", "category": "Square", "cols": 3, "rows": 3 },
+    { "id": "4x3", "name": "4 × 3 contact sheet", "category": "Photo grid", "cols": 4, "rows": 3 },
+    { "id": "feature-left", "name": "Feature + 2", "category": "Editorial", "cells": [[0, 0, 0.62, 1], [0.62, 0, 0.38, 0.5], [0.62, 0.5, 0.38, 0.5]] },
+    { "id": "feature-top", "name": "Hero + 3", "category": "Editorial", "cells": [[0, 0, 1, 0.6], [0, 0.6, 0.3333, 0.4], [0.3333, 0.6, 0.3334, 0.4], [0.6667, 0.6, 0.3333, 0.4]] },
+    { "id": "magazine", "name": "Magazine spread", "category": "Magazine", "cells": [[0, 0, 0.5, 0.65], [0.5, 0, 0.5, 0.35], [0.5, 0.35, 0.25, 0.3], [0.75, 0.35, 0.25, 0.3], [0, 0.65, 1, 0.35]] },
+    { "id": "masonry", "name": "Masonry", "category": "Masonry", "cells": [[0, 0, 0.3333, 0.6], [0, 0.6, 0.3333, 0.4], [0.3333, 0, 0.3334, 0.35], [0.3333, 0.35, 0.3334, 0.65], [0.6667, 0, 0.3333, 0.5], [0.6667, 0.5, 0.3333, 0.5]] },
+    { "id": "mosaic-5", "name": "Mosaic", "category": "Photo grid", "cells": [[0, 0, 0.5, 1], [0.5, 0, 0.25, 0.5], [0.75, 0, 0.25, 0.5], [0.5, 0.5, 0.25, 0.5], [0.75, 0.5, 0.25, 0.5]] }
+  ],
+  "graphics": [
+    { "key": "leaf", "name": "Leaf", "category": "Botanical", "viewBox": [100, 100], "path": "M50 95 C20 70 18 35 50 5 C82 35 80 70 50 95 Z M50 92 L50 12" },
+    { "key": "sprig", "name": "Sprig", "category": "Botanical", "viewBox": [100, 100], "path": "M50 98 L50 8 M50 70 C35 66 26 56 22 44 C36 46 46 56 50 70 Z M50 50 C65 46 74 36 78 24 C64 26 54 36 50 50 Z M50 34 C38 30 32 22 30 12 C41 14 48 22 50 34 Z" },
+    { "key": "flower", "name": "Five-petal flower", "category": "Floral", "viewBox": [100, 100], "path": "M50 50 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M50 40 C40 25 40 8 50 2 C60 8 60 25 50 40 Z M60 47 C76 40 92 44 97 54 C88 62 72 58 60 53 Z M56 60 C64 74 62 90 52 96 C44 88 46 72 52 60 Z M44 60 C38 74 26 84 16 82 C16 70 28 62 42 58 Z M40 47 C26 38 18 24 22 14 C34 16 42 30 44 44 Z" },
+    { "key": "heart", "name": "Heart", "category": "Love", "viewBox": [100, 100], "path": "M50 88 C20 66 4 48 4 30 C4 16 15 6 28 6 C38 6 46 12 50 20 C54 12 62 6 72 6 C85 6 96 16 96 30 C96 48 80 66 50 88 Z" },
+    { "key": "sun", "name": "Sun", "category": "Nature", "viewBox": [100, 100], "path": "M50 30 A20 20 0 1 1 49.99 30 Z M50 2 L54 20 L46 20 Z M50 98 L46 80 L54 80 Z M2 50 L20 46 L20 54 Z M98 50 L80 54 L80 46 Z M16 16 L31 26 L26 31 Z M84 84 L69 74 L74 69 Z M84 16 L74 31 L69 26 Z M16 84 L26 69 L31 74 Z" },
+    { "key": "moon", "name": "Crescent moon", "category": "Celebrations", "viewBox": [100, 100], "path": "M62 6 C38 10 22 30 22 52 C22 76 42 96 66 94 C50 86 40 70 40 52 C40 32 50 16 62 6 Z" },
+    { "key": "star", "name": "Star", "category": "Celebrations", "viewBox": [100, 100], "path": "M50 4 L61 38 L97 38 L68 59 L79 94 L50 73 L21 94 L32 59 L3 38 L39 38 Z" },
+    { "key": "sparkle", "name": "Sparkle", "category": "Decorative", "viewBox": [100, 100], "path": "M50 2 C53 36 64 47 98 50 C64 53 53 64 50 98 C47 64 36 53 2 50 C36 47 47 36 50 2 Z" },
+    { "key": "wave", "name": "Waves", "category": "Nature", "viewBox": [200, 60], "path": "M0 30 C25 10 50 10 75 30 C100 50 125 50 150 30 C175 10 190 15 200 20 L200 40 C190 35 175 30 150 50 C125 70 100 70 75 50 C50 30 25 30 0 50 Z" },
+    { "key": "mountain", "name": "Mountains", "category": "Travel", "viewBox": [200, 100], "path": "M0 100 L60 20 L95 62 L130 30 L200 100 Z M60 20 L72 36 L64 34 L56 40 L50 33 Z" },
+    { "key": "palm", "name": "Coconut palm", "category": "Kerala culture", "viewBox": [100, 120], "path": "M48 118 C50 90 52 60 56 36 L60 36 C57 60 55 90 54 118 Z M58 36 C44 26 26 26 10 36 C26 30 42 32 58 36 Z M58 36 C72 24 88 24 98 32 C86 28 72 30 58 36 Z M58 36 C50 20 38 10 22 8 C38 16 48 26 58 36 Z M58 36 C68 20 80 12 94 12 C80 18 70 28 58 36 Z M58 36 C58 22 62 10 70 2 C66 14 62 26 58 36 Z" },
+    { "key": "lamp", "name": "Oil lamp (nilavilakku)", "category": "Kerala culture", "viewBox": [100, 140], "path": "M50 2 C56 12 56 20 50 26 C44 20 44 12 50 2 Z M30 30 L70 30 L64 38 L36 38 Z M47 38 L53 38 L54 90 L46 90 Z M28 90 L72 90 L66 100 L34 100 Z M47 100 L53 100 L55 120 L45 120 Z M22 120 L78 120 L84 136 L16 136 Z" },
+    { "key": "kasavu", "name": "Kasavu border", "category": "Kerala culture", "viewBox": [200, 20], "path": "M0 0 L200 0 L200 3 L0 3 Z M0 6 L200 6 L200 12 L0 12 Z M0 15 L200 15 L200 16.5 L0 16.5 Z" },
+    { "key": "kolam", "name": "Kolam motif", "category": "Indian heritage", "viewBox": [100, 100], "path": "M50 6 L94 50 L50 94 L6 50 Z M50 26 L74 50 L50 74 L26 50 Z M50 44 A6 6 0 1 1 49.99 44 Z M50 6 L50 26 M94 50 L74 50 M50 94 L50 74 M6 50 L26 50" },
+    { "key": "laurel", "name": "Laurel branch", "category": "Vintage", "viewBox": [120, 60], "path": "M4 56 C40 52 80 40 116 8 M30 50 C26 40 28 32 34 26 C38 34 36 44 30 50 Z M54 44 C50 34 52 26 58 20 C62 28 60 38 54 44 Z M78 34 C74 24 76 16 82 10 C86 18 84 28 78 34 Z M38 50 C48 52 56 48 60 42 C52 40 44 42 38 50 Z M62 42 C72 44 80 40 84 32 C76 30 68 34 62 42 Z" },
+    { "key": "rule-diamond", "name": "Divider with diamond", "category": "Luxury", "viewBox": [200, 20], "path": "M0 9.5 L88 9.5 L88 10.5 L0 10.5 Z M112 9.5 L200 9.5 L200 10.5 L112 10.5 Z M100 2 L108 10 L100 18 L92 10 Z" },
+    { "key": "arch-ornament", "name": "Arch ornament", "category": "Decorative", "viewBox": [100, 120], "path": "M10 120 L10 50 C10 24 28 6 50 6 C72 6 90 24 90 50 L90 120 L84 120 L84 50 C84 28 70 12 50 12 C30 12 16 28 16 50 L16 120 Z" },
+    { "key": "circle-ring", "name": "Ring", "category": "Geometric", "viewBox": [100, 100], "path": "M50 2 A48 48 0 1 1 49.99 2 Z M50 10 A40 40 0 1 0 50.01 10 Z" },
+    { "key": "blob", "name": "Organic blob", "category": "Minimal abstract", "viewBox": [100, 100], "path": "M52 4 C72 4 94 18 96 42 C98 66 82 94 54 96 C28 98 6 82 4 56 C2 30 26 4 52 4 Z" },
+    { "key": "cloud", "name": "Cloud", "category": "Seasonal", "viewBox": [120, 70], "path": "M30 66 C14 66 4 56 4 44 C4 32 14 24 26 26 C30 12 42 4 56 4 C72 4 84 14 86 28 C100 28 116 36 116 50 C116 60 106 66 96 66 Z" },
+    { "key": "gift", "name": "Gift box", "category": "Celebrations", "viewBox": [100, 100], "path": "M10 40 L46 40 L46 54 L10 54 Z M54 40 L90 40 L90 54 L54 54 Z M16 54 L46 54 L46 96 L16 96 Z M54 54 L84 54 L84 96 L54 96 Z M50 38 C40 20 22 20 24 32 C26 40 40 40 50 38 Z M50 38 C60 20 78 20 76 32 C74 40 60 40 50 38 Z" },
+    { "key": "plane", "name": "Paper plane", "category": "Travel", "viewBox": [100, 100], "path": "M4 46 L96 6 L70 94 L48 60 Z M48 60 L96 6 L40 52 L40 80 Z" },
+    { "key": "house", "name": "Home", "category": "Family", "viewBox": [100, 100], "path": "M50 6 L96 46 L84 46 L84 94 L60 94 L60 66 L40 66 L40 94 L16 94 L16 46 L4 46 Z" },
+    { "key": "camera", "name": "Camera", "category": "Lifestyle", "viewBox": [120, 90], "path": "M10 24 L36 24 L44 10 L76 10 L84 24 L110 24 L110 84 L10 84 Z M60 34 A20 20 0 1 0 60.01 34 Z M60 42 A12 12 0 1 1 59.99 42 Z" }
+  ]
+}

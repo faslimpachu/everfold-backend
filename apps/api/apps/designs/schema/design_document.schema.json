@@ -1,0 +1,1191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "design-document-v1",
+  "title": "Design document v1 (mirror of packages/design-core/src/document/schema.ts)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "editorVersion",
+    "product",
+    "template",
+    "page",
+    "theme",
+    "calendar",
+    "events",
+    "pages",
+    "meta"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "colorOrNull": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/color"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "mm": {
+      "type": "number",
+      "minimum": -1000,
+      "maximum": 2000
+    },
+    "size": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 2000
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "x",
+        "y",
+        "width",
+        "height",
+        "rotation",
+        "opacity",
+        "locked",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "$ref": "#/$defs/mm"
+        },
+        "y": {
+          "$ref": "#/$defs/mm"
+        },
+        "width": {
+          "$ref": "#/$defs/size"
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "groupId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        }
+      }
+    },
+    "image": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        }
+      ],
+      "required": [
+        "assetId",
+        "crop",
+        "placeholder",
+        "cornerRadius",
+        "borderColor",
+        "borderWidth"
+      ],
+      "properties": {
+        "type": {
+          "const": "image"
+        },
+        "assetId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "maxLength": 36
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "crop": {
+          "type": "object",
+          "required": [
+            "zoom",
+            "panX",
+            "panY",
+            "rotate"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "zoom": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "panX": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "panY": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "rotate": {
+              "enum": [
+                0,
+                90,
+                180,
+                270
+              ]
+            }
+          }
+        },
+        "placeholder": {
+          "type": "boolean"
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "borderColor": {
+          "$ref": "#/$defs/colorOrNull"
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "mask": {
+          "enum": [
+            "rect",
+            "circle",
+            "ellipse",
+            "arch",
+            "hexagon",
+            "diamond",
+            "star",
+            "triangle"
+          ]
+        },
+        "flipX": {
+          "type": "boolean"
+        },
+        "flipY": {
+          "type": "boolean"
+        },
+        "adjust": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "brightness",
+                "contrast",
+                "saturation",
+                "sepia"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "brightness": {
+                  "type": "number",
+                  "minimum": -0.5,
+                  "maximum": 0.5
+                },
+                "contrast": {
+                  "type": "number",
+                  "minimum": -0.5,
+                  "maximum": 0.5
+                },
+                "saturation": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "sepia": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "text": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        }
+      ],
+      "required": [
+        "text",
+        "binding",
+        "role",
+        "fontFamily",
+        "fontWeight",
+        "fontSize",
+        "color",
+        "align",
+        "lineHeight",
+        "letterSpacing",
+        "uppercase"
+      ],
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "binding": {
+          "enum": [
+            "monthName",
+            "year",
+            "monthYear",
+            "yearStart",
+            "yearEnd",
+            "monthNumber",
+            "monthShort",
+            null
+          ]
+        },
+        "role": {
+          "enum": [
+            "title",
+            "name",
+            "message",
+            "quote",
+            "custom"
+          ]
+        },
+        "fontFamily": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "fontWeight": {
+          "enum": [
+            "normal",
+            "bold"
+          ]
+        },
+        "fontSize": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 400
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 0.7,
+          "maximum": 3
+        },
+        "letterSpacing": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 50
+        },
+        "uppercase": {
+          "type": "boolean"
+        },
+        "strokeColor": {
+          "$ref": "#/$defs/colorOrNull"
+        },
+        "strokeWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "hollow": {
+          "type": "boolean"
+        },
+        "backgroundColor": {
+          "$ref": "#/$defs/colorOrNull"
+        }
+      }
+    },
+    "calendarGrid": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        }
+      ],
+      "required": [
+        "month",
+        "style"
+      ],
+      "properties": {
+        "type": {
+          "const": "calendarGrid"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fontFamily",
+            "fontWeight",
+            "fontSize",
+            "headerFontSize",
+            "headerStyle",
+            "textColor",
+            "headerColor",
+            "headerBackground",
+            "weekendColor",
+            "holidayColor",
+            "eventColor",
+            "gridLineColor",
+            "dayAlign",
+            "showEventLabels"
+          ],
+          "properties": {
+            "fontFamily": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "fontWeight": {
+              "enum": [
+                "normal",
+                "bold"
+              ]
+            },
+            "fontSize": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 120
+            },
+            "headerFontSize": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 80
+            },
+            "headerStyle": {
+              "enum": [
+                "min",
+                "short",
+                "long"
+              ]
+            },
+            "textColor": {
+              "$ref": "#/$defs/color"
+            },
+            "headerColor": {
+              "$ref": "#/$defs/color"
+            },
+            "headerBackground": {
+              "$ref": "#/$defs/colorOrNull"
+            },
+            "weekendColor": {
+              "$ref": "#/$defs/color"
+            },
+            "holidayColor": {
+              "$ref": "#/$defs/color"
+            },
+            "eventColor": {
+              "$ref": "#/$defs/color"
+            },
+            "gridLineColor": {
+              "$ref": "#/$defs/colorOrNull"
+            },
+            "dayAlign": {
+              "enum": [
+                "center",
+                "topLeft"
+              ]
+            },
+            "showEventLabels": {
+              "type": "boolean"
+            },
+            "markerShape": {
+              "enum": [
+                "circle",
+                "rounded",
+                "square"
+              ]
+            },
+            "markerScale": {
+              "type": "number",
+              "minimum": 0.6,
+              "maximum": 1.6
+            },
+            "markerTextColor": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/color"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "labelFontSize": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 3,
+                  "maximum": 40
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "labelMaxLines": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "labelOverflow": {
+              "enum": [
+                "shrink",
+                "wrap",
+                "ellipsis"
+              ]
+            },
+            "gridLines": {
+              "enum": [
+                "all",
+                "rows"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "shape": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        }
+      ],
+      "required": [
+        "shape",
+        "fill",
+        "stroke",
+        "strokeWidth",
+        "cornerRadius"
+      ],
+      "properties": {
+        "type": {
+          "const": "shape"
+        },
+        "shape": {
+          "enum": [
+            "rect",
+            "ellipse",
+            "line",
+            "triangle",
+            "polygon",
+            "star",
+            "arrow"
+          ]
+        },
+        "fill": {
+          "$ref": "#/$defs/colorOrNull"
+        },
+        "stroke": {
+          "$ref": "#/$defs/colorOrNull"
+        },
+        "strokeWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "sides": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 24
+        }
+      }
+    },
+    "element": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "image",
+            "text",
+            "calendarGrid",
+            "shape",
+            "graphic",
+            "pattern"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/image"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "calendarGrid"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/calendarGrid"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "shape"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/shape"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "graphic"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/graphic"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "pattern"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/pattern"
+          }
+        }
+      ]
+    },
+    "graphic": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        }
+      ],
+      "required": [
+        "path",
+        "viewBox",
+        "fill",
+        "stroke",
+        "strokeWidth",
+        "assetKey"
+      ],
+      "properties": {
+        "type": {
+          "const": "graphic"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "viewBox": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000
+          }
+        },
+        "fill": {
+          "$ref": "#/$defs/colorOrNull"
+        },
+        "stroke": {
+          "$ref": "#/$defs/colorOrNull"
+        },
+        "strokeWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "assetKey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        }
+      }
+    },
+    "pattern": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        }
+      ],
+      "required": [
+        "pattern",
+        "scale",
+        "density",
+        "angle",
+        "color",
+        "background",
+        "lineWidth"
+      ],
+      "properties": {
+        "type": {
+          "const": "pattern"
+        },
+        "pattern": {
+          "enum": [
+            "dots",
+            "grid",
+            "stripes",
+            "diagonal",
+            "checker",
+            "crosshatch",
+            "waves",
+            "chevron",
+            "triangles",
+            "circles",
+            "diamonds",
+            "halftone",
+            "plus",
+            "scales",
+            "grain",
+            "motif"
+          ]
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 200
+        },
+        "density": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "background": {
+          "$ref": "#/$defs/colorOrNull"
+        },
+        "lineWidth": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "motif": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "path",
+                "viewBox"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                "viewBox": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    }
+  },
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "editorVersion": {
+      "type": "string",
+      "maxLength": 20
+    },
+    "product": {
+      "type": "object",
+      "required": [
+        "productId",
+        "variantId",
+        "formatCode"
+      ],
+      "properties": {
+        "productId": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "variantId": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "formatCode": {
+          "type": "string",
+          "maxLength": 30
+        }
+      }
+    },
+    "template": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "templateId",
+            "versionId",
+            "version",
+            "slug"
+          ],
+          "properties": {
+            "templateId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "versionId": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "version": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "slug": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 120
+            }
+          }
+        }
+      ]
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "widthMm",
+        "heightMm",
+        "bleedMm",
+        "safeMm",
+        "dpi",
+        "orientation"
+      ],
+      "properties": {
+        "widthMm": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 1200
+        },
+        "heightMm": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 1200
+        },
+        "bleedMm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "safeMm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "dpi": {
+          "type": "integer",
+          "minimum": 72,
+          "maximum": 1200
+        },
+        "orientation": {
+          "enum": [
+            "portrait",
+            "landscape"
+          ]
+        },
+        "bindingMm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "bindingPosition": {
+          "enum": [
+            "top",
+            "left",
+            "none"
+          ]
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": [
+        "background",
+        "text",
+        "primary",
+        "accent",
+        "muted",
+        "headingFont",
+        "bodyFont"
+      ],
+      "properties": {
+        "background": {
+          "$ref": "#/$defs/color"
+        },
+        "text": {
+          "$ref": "#/$defs/color"
+        },
+        "primary": {
+          "$ref": "#/$defs/color"
+        },
+        "accent": {
+          "$ref": "#/$defs/color"
+        },
+        "muted": {
+          "$ref": "#/$defs/color"
+        },
+        "headingFont": {
+          "type": "string"
+        },
+        "bodyFont": {
+          "type": "string"
+        }
+      }
+    },
+    "calendar": {
+      "type": "object",
+      "required": [
+        "year",
+        "weekStart",
+        "locale",
+        "dateFormat",
+        "weekendDays",
+        "holidaySetId"
+      ],
+      "properties": {
+        "year": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 2100
+        },
+        "weekStart": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "locale": {
+          "enum": [
+            "en",
+            "ml"
+          ]
+        },
+        "dateFormat": {
+          "enum": [
+            "DD/MM/YYYY",
+            "D MMM YYYY",
+            "MMMM D",
+            "YYYY-MM-DD"
+          ]
+        },
+        "weekendDays": {
+          "type": "array",
+          "maxItems": 7,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          }
+        },
+        "holidaySetId": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "holidays": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "india",
+            "kerala",
+            "restricted",
+            "showNames",
+            "highlight"
+          ],
+          "properties": {
+            "india": {
+              "type": "boolean"
+            },
+            "kerala": {
+              "type": "boolean"
+            },
+            "restricted": {
+              "type": "boolean"
+            },
+            "showNames": {
+              "type": "boolean"
+            },
+            "highlight": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "date",
+          "description",
+          "kind",
+          "color",
+          "marker",
+          "recurring"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "kind": {
+            "enum": [
+              "birthday",
+              "anniversary",
+              "wedding",
+              "family",
+              "business",
+              "reminder"
+            ]
+          },
+          "color": {
+            "$ref": "#/$defs/color"
+          },
+          "marker": {
+            "enum": [
+              "circle",
+              "fill",
+              "soft",
+              "dot"
+            ]
+          },
+          "recurring": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "month",
+          "background",
+          "layoutId",
+          "elements"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "cover",
+              "month",
+              "page"
+            ]
+          },
+          "month": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 12
+          },
+          "background": {
+            "$ref": "#/$defs/color"
+          },
+          "layoutId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "elements": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/$defs/element"
+            }
+          }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "title",
+        "familyName",
+        "updatedAt"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "familyName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 40
+    }
+  }
+}

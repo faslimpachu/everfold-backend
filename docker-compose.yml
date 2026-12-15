@@ -1,0 +1,90 @@
+# Local full stack: PostgreSQL, Redis, Django API, Celery worker + beat, Next.js, MinIO (S3-compatible).
+#   cp .env.example .env
+#   docker compose up --build
+#   docker compose exec api python manage.py migrate && docker compose exec api python manage.py seed_dev
+name: calendar-platform
+
+x-api-env: &api-env
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://calendar:calendar@postgres:5432/calendar
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    CELERY_TASK_ALWAYS_EAGER: "false"
+    PRIVATE_STORAGE_LOCAL_ROOT: /data/private
+    PUBLIC_MEDIA_ROOT: /data/public-media
+    # Admin changes → storefront cache refresh (secret comes from .env, same value as the web service)
+    STOREFRONT_REVALIDATE_URL: http://web:3000/api/revalidate
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: calendar
+      POSTGRES_USER: calendar
+      POSTGRES_PASSWORD: calendar
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calendar"]
+      interval: 5s
+      retries: 10
+    ports: ["5432:5432"]
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:RELEASE.2024-12-18T13-15-44Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes: [miniodata:/data]
+    ports: ["9000:9000", "9001:9001"]
+    profiles: [s3]
+
+  api:
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    <<: *api-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    volumes: [privatedata:/data/private, publicmedia:/data/public-media]
+    ports: ["8000:8000"]
+
+  worker:
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    <<: *api-env
+    command: celery -A config worker --loglevel=INFO -Q default,pdf --concurrency=2
+    depends_on: [api]
+    volumes: [privatedata:/data/private, publicmedia:/data/public-media]
+
+  beat:
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    <<: *api-env
+    command: celery -A config beat --loglevel=INFO
+    depends_on: [api]
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: http://localhost:3000
+        NEXT_PUBLIC_ENVIRONMENT: development
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:?set STOREFRONT_REVALIDATE_SECRET in .env}
+      EDGE_PROXY_SECRET: ${EDGE_PROXY_SECRET:-}
+    depends_on: [api]
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:
+  miniodata:
+  privatedata:
+  publicmedia:
