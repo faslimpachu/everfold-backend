@@ -37,7 +37,8 @@ mkdir -p /etc/docker
 echo "== Nightly backup at 02:30 server time"
 mkdir -p /var/backups/everfold && chown "$RUN_USER" /var/backups/everfold
 CRON_LINE="30 2 * * * $APP_DIR/backup.sh >> /var/backups/everfold/backup.log 2>&1"
-( crontab -u "$RUN_USER" -l 2>/dev/null | grep -v '/backup.sh' ; echo "$CRON_LINE" ) | crontab -u "$RUN_USER" -
+# (no crontab yet, or no old line to drop, is not an error)
+{ { crontab -u "$RUN_USER" -l 2>/dev/null || true; } | { grep -v '/backup.sh' || true; }; echo "$CRON_LINE"; } | crontab -u "$RUN_USER" -
 
 chmod +x "$APP_DIR"/*.sh
 echo
