@@ -1,0 +1,18 @@
+# Automatic HTTPS (Let's Encrypt) for the API host. DNS for API_DOMAIN must point at this server's Elastic IP first.
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 30MB
+	}
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+	reverse_proxy api:8000 {
+		header_up X-Forwarded-Proto https
+	}
+}

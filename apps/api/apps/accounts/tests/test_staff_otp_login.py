@@ -112,3 +112,10 @@ def test_development_test_numbers_get_the_test_code_and_no_message(client, staff
     r = request_code(client)
     assert r.status_code == 200 and r.json()["test_mode"] is True and sent == []
     assert verify(client).status_code == 200
+
+
+def test_staff_can_sign_in_while_ordering_is_off(client, staff, settings):
+    settings.COMMERCE_ENABLED = False
+    assert client.post("/api/v1/auth/otp/request/", {"phone": PHONE}).status_code == 404  # shop sign-in is off
+    assert request_code(client).status_code == 200
+    assert verify(client).status_code == 200

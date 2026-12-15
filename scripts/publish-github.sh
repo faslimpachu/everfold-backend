@@ -33,6 +33,8 @@ publish() {
   local existing=()
   for p in "$@"; do [ -e "$p" ] && existing+=("$p"); done
   git -c core.safecrlf=false add -- "${existing[@]}"
+  # shell scripts are executable on the server (otherwise chmod there would block later `git pull`s)
+  git ls-files -z -- '*.sh' | xargs -0 -r git update-index --chmod=+x --
   # this repo's own CI workflow and README (note + the project README)
   local ci readme
   ci=$(git hash-object -w "infrastructure/github/$name-ci.yml")

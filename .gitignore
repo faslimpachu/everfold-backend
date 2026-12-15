@@ -33,6 +33,9 @@ apps/web/.next-*/
 deploy/oracle/.env.production
 deploy/oracle/import/*.json
 deploy/oracle/import/*.tar.gz
+deploy/aws/.env.production
+deploy/aws/import/*.json
+deploy/aws/import/*.tar.gz
 # third-party reference screenshots: not ours to publish
 ui reference/
 # large design source material (173 MB): keep out of git; back up separately or use Git LFS

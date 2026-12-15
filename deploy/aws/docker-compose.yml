@@ -1,0 +1,93 @@
+# Everfold API on one AWS EC2 server (Ubuntu + Docker). The storefront runs on Vercel and calls this API.
+# Only Caddy is reachable from the internet (ports 80/443, automatic HTTPS for API_DOMAIN).
+# PostgreSQL and Redis run here too and are not exposed. Files live in Docker volumes (backed up nightly).
+# Sized for a small instance (t3.micro, 1 GB + swap): memory caps stop one service from starving the others.
+#
+#   ./configure.sh   (once: writes .env.production)
+#   ./deploy.sh      (every update)
+name: everfold
+
+x-api: &api
+  build: { context: ../.., dockerfile: infrastructure/docker/api.Dockerfile }
+  image: everfold-api
+  restart: unless-stopped
+  env_file: .env.production
+  environment:
+    DATABASE_URL: postgres://everfold:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}@postgres:5432/everfold
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    CELERY_TASK_ALWAYS_EAGER: "false"
+    PRIVATE_STORAGE_LOCAL_ROOT: /data/private
+    PUBLIC_MEDIA_ROOT: /data/public-media
+    TRUSTED_PROXY_HOPS: "1"          # Caddy adds one X-Forwarded-For entry
+  volumes:
+    - privatedata:/data/private
+    - publicmedia:/data/public-media
+    - ./import:/import:ro
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # small-server tuning: a test shop needs few connections and little cache
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "effective_cache_size=256MB", "-c", "work_mem=4MB",
+              "-c", "maintenance_work_mem=32MB", "-c", "max_connections=40"]
+    mem_limit: 300m
+    environment:
+      POSTGRES_DB: everfold
+      POSTGRES_USER: everfold
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U everfold"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # a full queue must refuse new jobs, never silently drop queued ones
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    mem_limit: 128m
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  api:
+    <<: *api
+    mem_limit: 600m       # 2 gunicorn processes + headroom for large photo uploads
+
+  worker:
+    <<: *api
+    # Celery worker with the scheduler (beat) inside: exactly one instance, so scheduled jobs never run twice.
+    command: ["celery", "-A", "config", "worker", "-B", "--loglevel=INFO", "-Q", "default,pdf", "--concurrency=1",
+              "--schedule", "/tmp/celerybeat-schedule"]
+    healthcheck: { disable: true }
+    mem_limit: 700m       # a print-PDF render peaks at ~340 MB (ordering is off for now: no PDFs yet)
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    mem_limit: 96m
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env.production}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  redisdata:
+  privatedata:
+  publicmedia:
+  caddydata:
+  caddyconfig:
