@@ -6,6 +6,7 @@ dj-database-url==2.3.0
 psycopg[binary]==3.2.3
 redis==5.2.1
 celery==5.4.0
+kombu==5.4.2  # pinned: kombu 5.6+ needs redis-py 6.1+, and redis is pinned to 5.2.1 above
 boto3==1.35.90
 django-storages==1.14.4
 Pillow==13.0.0
