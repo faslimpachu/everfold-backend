@@ -20,7 +20,9 @@ from common import views as common
 api = [
     path("health/", common.health_live),
     path("health/ready/", common.health_ready),
-    path("media/<str:token>", common.signed_media),
+    # Vercel's rewrite forwards "/api/v1/media/<token>" with a "/" added (the "/api/v1/:path*/" rule matches it),
+    # so both forms are served.
+    re_path(r"^media/(?P<token>[^/]+)/?$", common.signed_media),
     # Auth & account
     path("auth/csrf/", accounts.CsrfView.as_view()),
     path("auth/otp/request/", accounts.OTPRequestView.as_view()),

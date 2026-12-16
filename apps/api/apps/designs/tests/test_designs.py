@@ -32,8 +32,9 @@ def test_upload_valid_photo_and_store_original(client, jpeg):
     assert asset.original_key.endswith("original.jpg")
     assert body["editorUrl"].startswith("/api/v1/media/")
     assert client.get(body["thumbUrl"]).status_code == 200
-    # No ":" in photo links: they came back 404 through the storefront's rewrite on Vercel.
+    # Only URL-safe characters in photo links, and the form with a "/" added (as Vercel forwards it) works too.
     assert ":" not in body["thumbUrl"] and ":" not in body["editorUrl"]
+    assert client.get(body["thumbUrl"] + "/").status_code == 200
 
 
 def test_upload_accepts_iphone_multi_picture_jpeg(client):

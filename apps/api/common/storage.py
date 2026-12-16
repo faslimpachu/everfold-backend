@@ -83,8 +83,8 @@ class LocalPrivateStorage(PrivateStorage):
             path.unlink()
 
     def signed_url(self, key: str, ttl: int | None = None, download_name: str | None = None) -> str:
-        # "~" separates the parts instead of Django's ":": photo links with ":" in them came back 404 when
-        # requested through the storefront's rewrite on Vercel (the same link straight to the API worked).
+        # "~" separates the parts instead of Django's ":", so the link has only URL-safe characters
+        # (":" is special in proxy rewrite rules).
         token = _signer().sign_object({"k": key, "d": download_name}, compress=True)
         return f"/api/v1/media/{token}"
 
