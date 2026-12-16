@@ -32,6 +32,38 @@ def test_upload_valid_photo_and_store_original(client, jpeg):
     assert asset.original_key.endswith("original.jpg")
     assert body["editorUrl"].startswith("/api/v1/media/")
     assert client.get(body["thumbUrl"]).status_code == 200
+    # No ":" in photo links: they came back 404 through the storefront's rewrite on Vercel.
+    assert ":" not in body["thumbUrl"] and ":" not in body["editorUrl"]
+
+
+def test_upload_accepts_iphone_multi_picture_jpeg(client):
+    """iPhone HDR camera shots are JPEGs with a gain map attached, which Pillow reports as MPO."""
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (2000, 1500), (90, 140, 200)).save(buf, "MPO", save_all=True, append_images=[Image.new("RGB", (500, 375), (0, 0, 0))])
+    buf.seek(0)
+    assert Image.open(io.BytesIO(buf.getvalue())).format == "MPO"
+    buf.name = "IMG_0001.JPG"
+    r = client.post("/api/v1/assets/", {"file": buf, "rights_confirmed": "true"}, multipart=True)
+    assert r.status_code == 201, r.content
+    body = r.json()
+    assert body["width"] == 2000
+    assert DesignAsset.objects.get(public_id=body["id"]).original_key.endswith("original.jpg")
+    assert client.get(body["editorUrl"]).status_code == 200
+
+
+def test_photo_links_issued_before_the_separator_change_still_work(client, jpeg):
+    from django.core import signing
+
+    from common.storage import SIGNING_SALT
+
+    body = client.post("/api/v1/assets/", {"file": jpeg(1600, 1200), "rights_confirmed": "true"}, multipart=True).json()
+    key = DesignAsset.objects.get(public_id=body["id"]).thumb_key
+    old = signing.dumps({"k": key, "d": None}, salt=SIGNING_SALT, compress=True)
+    assert client.get(f"/api/v1/media/{old}").status_code == 200
 
 
 def test_upload_rejects_non_images_and_requires_rights(client, image_bytes):

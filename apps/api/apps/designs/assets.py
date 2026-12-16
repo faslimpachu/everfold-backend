@@ -18,7 +18,9 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-ALLOWED_FORMATS = {"JPEG": ("image/jpeg", "jpg"), "PNG": ("image/png", "png"), "WEBP": ("image/webp", "webp")}
+# MPO is a JPEG with extra pictures attached (iPhone HDR camera shots carry a gain map that way); its first
+# picture is an ordinary JPEG, which is what Pillow decodes and what the print renderer reads.
+ALLOWED_FORMATS = {"JPEG": ("image/jpeg", "jpg"), "MPO": ("image/jpeg", "jpg"), "PNG": ("image/png", "png"), "WEBP": ("image/webp", "webp")}
 
 
 def _encode_jpeg(img: Image.Image, max_px: int, quality: int) -> tuple[bytes, int, int]:
@@ -54,7 +56,7 @@ def ingest_upload(uploaded_file, *, user=None, guest_key: str | None = None, rig
         # and would fully decode an image between 1x and 2x the limit (hundreds of MB of memory).
         if fmt not in ALLOWED_FORMATS:
             raise DomainError("Unsupported format. Use JPG, PNG or WebP.", code="invalid_image")
-        if pixels > (settings.UPLOAD_MAX_PIXELS if fmt == "JPEG" else min(settings.UPLOAD_MAX_PIXELS, settings.UPLOAD_MAX_PIXELS_LOSSLESS)):
+        if pixels > (settings.UPLOAD_MAX_PIXELS if fmt in ("JPEG", "MPO") else min(settings.UPLOAD_MAX_PIXELS, settings.UPLOAD_MAX_PIXELS_LOSSLESS)):
             raise DomainError(f"Photo has too many pixels (maximum {settings.UPLOAD_MAX_PIXELS // 1_000_000} megapixels).", code="image_too_large")
         probe.verify()
         img = Image.open(io.BytesIO(data))
@@ -64,7 +66,7 @@ def ingest_upload(uploaded_file, *, user=None, guest_key: str | None = None, rig
         # the full-size bitmap: JPEGs are decoded directly at 1/2-1/8 scale, other formats shrink in place.
         # (thumbnail()'s own draft keeps 2x the target size: 48 MP still decoded at 12 MP, ~260 MB.)
         edge = settings.EDITOR_IMAGE_MAX_PX
-        if fmt == "JPEG" and max(src_w, src_h) > edge:
+        if fmt in ("JPEG", "MPO") and max(src_w, src_h) > edge:
             r = edge / max(src_w, src_h)
             img.draft(img.mode, (math.ceil(src_w * r), math.ceil(src_h * r)))
         img.thumbnail((settings.EDITOR_IMAGE_MAX_PX, settings.EDITOR_IMAGE_MAX_PX), Image.Resampling.LANCZOS)

@@ -19,7 +19,8 @@ __pycache__/
 apps/api/var/
 apps/api/db.sqlite3
 apps/api/staticfiles/
-apps/web/public/fonts/
+apps/web/public/fonts/*
+!apps/web/public/fonts/ui/
 .DS_Store
 
 # extra Next.js build/dev output folders

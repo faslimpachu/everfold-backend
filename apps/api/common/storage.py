@@ -20,6 +20,10 @@ from django.utils.functional import cached_property
 SIGNING_SALT = "private-media"
 
 
+def _signer() -> signing.TimestampSigner:
+    return signing.TimestampSigner(salt=SIGNING_SALT, sep="~")
+
+
 class StorageError(Exception):
     pass
 
@@ -79,12 +83,17 @@ class LocalPrivateStorage(PrivateStorage):
             path.unlink()
 
     def signed_url(self, key: str, ttl: int | None = None, download_name: str | None = None) -> str:
-        token = signing.dumps({"k": key, "d": download_name}, salt=SIGNING_SALT, compress=True)
+        # "~" separates the parts instead of Django's ":": photo links with ":" in them came back 404 when
+        # requested through the storefront's rewrite on Vercel (the same link straight to the API worked).
+        token = _signer().sign_object({"k": key, "d": download_name}, compress=True)
         return f"/api/v1/media/{token}"
 
     @staticmethod
     def unsign(token: str, ttl: int | None = None) -> dict:
-        return signing.loads(token, salt=SIGNING_SALT, max_age=ttl or settings.SIGNED_URL_TTL_SECONDS)
+        max_age = ttl or settings.SIGNED_URL_TTL_SECONDS
+        if "~" in token:
+            return _signer().unsign_object(token, max_age=max_age)
+        return signing.loads(token, salt=SIGNING_SALT, max_age=max_age)  # links issued before the change
 
     def local_path(self, key: str) -> Path:
         return self._path(key)

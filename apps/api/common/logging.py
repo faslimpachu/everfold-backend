@@ -12,7 +12,7 @@ _PATTERNS = [
     (re.compile(r"(?i)(otp|code|password|secret|token|signature|authorization|api[_-]?key)(\"?\s*[:=]\s*\"?)([^\s\",&]+)"), r"\1\2[REDACTED]"),
     (re.compile(r"(\+?91)?[6-9]\d{9}"), "[PHONE]"),
     (re.compile(r"X-Amz-Signature=[0-9a-f]+"), "X-Amz-Signature=[REDACTED]"),
-    (re.compile(r"/api/v1/media/[A-Za-z0-9_\-:.]+"), "/api/v1/media/[SIGNED]"),
+    (re.compile(r"/api/v1/media/[A-Za-z0-9_\-:.~]+"), "/api/v1/media/[SIGNED]"),
 ]
 
 
