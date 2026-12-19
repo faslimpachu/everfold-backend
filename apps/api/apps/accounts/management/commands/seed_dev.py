@@ -169,7 +169,7 @@ NOTIFICATION_TEMPLATES = {
 
 EMAIL_TEXT = """Hi {{ customer_name }},
 
-{% if payment_id %}We've received your payment for order {{ order_number }}.{% else %}Update on your order {{ order_number }}.{% endif %}
+{{ next_steps }}
 
 Order: {{ order_number }}
 {% if payment_id %}Payment ID: {{ payment_id }}
@@ -182,9 +182,7 @@ Order status: {{ order_status }}
 {% endif %}
 Track your order: {{ tracking_url }}
 
-What's next: {{ next_steps }}
-
-- {{ brand_name }}{% if support_email %} · {{ support_email }}{% endif %}
+{{ brand_name }}{% if support_email %} · {{ support_email }}{% endif %}
 """
 
 EMAIL_HTML = """<!doctype html><html><body style="margin:0;background:#F6F1E9;font-family:Helvetica,Arial,sans-serif;color:#2B2620">
