@@ -34,10 +34,13 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    """Customers and staff. Customers authenticate with mobile OTP only."""
+    """Customers and staff. Customers sign in with Google or (when switched on) a mobile code; staff always have a phone."""
 
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-    phone = models.CharField(max_length=15, unique=True, validators=[phone_validator])
+    # Empty for customers who signed in with Google: their delivery number is on the order and address.
+    phone = models.CharField(max_length=15, unique=True, null=True, blank=True, validators=[phone_validator])
+    # Google's permanent account id ("sub"). Emails can change hands, this never does.
+    google_sub = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
     email = models.EmailField(blank=True)
     full_name = models.CharField(max_length=120, blank=True)
     is_active = models.BooleanField(default=True)
@@ -58,7 +61,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         indexes = [models.Index(fields=["email"]), models.Index(fields=["full_name"])]
 
     def __str__(self) -> str:
-        return self.full_name or self.phone
+        return self.full_name or self.phone or self.email or str(self.public_id)
 
 
 class CustomerProfile(TimeStampedModel):

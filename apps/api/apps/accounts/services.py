@@ -49,7 +49,13 @@ def _rate_counter(key: str, window: int) -> int:
         return 1
 
 
+def _require_phone_login() -> None:
+    if "phone" not in settings.CUSTOMER_LOGIN_METHODS:
+        raise DomainError("Mobile code sign-in is switched off. Please continue with Google.", code="login_method_unavailable", status_code=404)
+
+
 def request_otp(phone_raw: str, ip: str) -> dict:
+    _require_phone_login()
     phone = normalize_phone(phone_raw)
     now = timezone.now()
     ip_hash = hash_token(f"ip:{ip}") if ip else ""
@@ -87,6 +93,7 @@ def request_otp(phone_raw: str, ip: str) -> dict:
 
 
 def verify_otp(phone_raw: str, code: str) -> User:
+    _require_phone_login()
     phone = normalize_phone(phone_raw)
     code = (code or "").strip()
     if not re.fullmatch(r"\d{4,8}", code):

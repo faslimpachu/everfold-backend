@@ -27,6 +27,7 @@ api = [
     path("auth/csrf/", accounts.CsrfView.as_view()),
     path("auth/otp/request/", accounts.OTPRequestView.as_view()),
     path("auth/otp/verify/", accounts.OTPVerifyView.as_view()),
+    path("auth/google/", accounts.GoogleLoginView.as_view()),
     path("auth/staff/login/", accounts.StaffLoginView.as_view()),
     path("auth/staff/otp/request/", accounts.StaffOTPRequestView.as_view()),
     path("auth/staff/otp/verify/", accounts.StaffOTPVerifyView.as_view()),

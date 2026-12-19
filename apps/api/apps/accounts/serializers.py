@@ -17,6 +17,10 @@ class OTPVerifySerializer(serializers.Serializer):
     code = serializers.CharField(max_length=8)
 
 
+class GoogleLoginSerializer(serializers.Serializer):
+    credential = serializers.CharField(max_length=4096, trim_whitespace=True)
+
+
 class MeSerializer(serializers.ModelSerializer):
     whatsapp_opt_in = serializers.BooleanField(source="profile.whatsapp_opt_in", required=False)
     marketing_opt_in = serializers.BooleanField(source="profile.marketing_opt_in", required=False)

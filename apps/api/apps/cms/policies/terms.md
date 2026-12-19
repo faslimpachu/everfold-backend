@@ -13,7 +13,7 @@ Everfold is a personalised desk calendar brand. "We", "us" and "our" mean Everfo
 You must be at least 18 years old and able to enter into a binding contract under Indian law. We sell to customers in India and deliver only to addresses in India.
 
 ## 3. Your account
-You sign in with your Indian mobile number and a one-time code sent on WhatsApp. There is no password. You are responsible for activity on your account, so keep your phone secure and tell us straight away if you think someone else has used your account. We may suspend accounts used to misuse the website or to place fraudulent orders.
+You sign in with your Google account, so there is no separate password to remember. You are responsible for activity on your account, so keep your Google account secure and tell us straight away if you think someone else has used your account. We may suspend accounts used to misuse the website or to place fraudulent orders.
 
 ## 4. Personalised products and your approval
 Every calendar is printed to order from the design you create. Before you pay, you can preview every page of your calendar: the cover and all twelve months.
@@ -41,7 +41,7 @@ Our templates, layouts, illustrations, typography, photography, website and bran
 - Discount codes are subject to their stated conditions, cannot be exchanged for cash and may be withdrawn at any time. Only one code applies per order unless stated otherwise.
 
 ## 9. When a contract is formed
-Your order is accepted when your payment has been verified with Razorpay and you see an order number. We then send your confirmation on WhatsApp to the mobile number you signed in with. If we cannot fulfil an order, for example because of section 6, we will tell you and refund the full amount paid.
+Your order is accepted when your payment has been verified with Razorpay and you see an order number. We then send your confirmation to the email address on your order. If we cannot fulfil an order, for example because of section 6, we will tell you and refund the full amount paid.
 
 ## 10. Production and delivery
 Calendars are usually printed within 3 to 5 working days of payment and delivered within 3 to 7 working days after dispatch. These are estimates, not guarantees. Full details are in our [Shipping policy](/shipping-policy).

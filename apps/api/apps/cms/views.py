@@ -49,6 +49,8 @@ class SiteView(APIView):
 
         data["notification_channels"] = list(settings.NOTIFICATION_CHANNELS)
         data["whatsapp_updates_required"] = settings.WHATSAPP_UPDATES_REQUIRED
+        data["login_methods"] = [m for m in settings.CUSTOMER_LOGIN_METHODS if m != "google" or settings.GOOGLE_LOGIN_ENABLED]
+        data["google_client_id"] = settings.GOOGLE_CLIENT_ID if settings.GOOGLE_LOGIN_ENABLED else ""
         return Response(data)
 
 

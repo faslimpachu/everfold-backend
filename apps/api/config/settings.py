@@ -187,6 +187,15 @@ CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_DOMAIN = COOKIE_DOMAIN
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", [SITE_URL, "http://localhost:3000", "http://127.0.0.1:3000"])
 
+# How customers sign in: google | phone (one-time code). Staff sign-in is separate and not affected.
+GOOGLE_CLIENT_ID = env_str("GOOGLE_CLIENT_ID", "").strip()  # public value; no client secret is needed
+CUSTOMER_LOGIN_METHODS = [m.lower() for m in env_list("CUSTOMER_LOGIN_METHODS", ["google", "phone"] if ENVIRONMENT in ("development", "test") else ["google"])]
+if not CUSTOMER_LOGIN_METHODS or any(m not in ("google", "phone") for m in CUSTOMER_LOGIN_METHODS):
+    raise ImproperlyConfigured("CUSTOMER_LOGIN_METHODS must list google and/or phone")
+if GOOGLE_CLIENT_ID and not GOOGLE_CLIENT_ID.endswith(".apps.googleusercontent.com"):
+    raise ImproperlyConfigured("GOOGLE_CLIENT_ID must be the OAuth client ID ending in .apps.googleusercontent.com")
+GOOGLE_LOGIN_ENABLED = bool(GOOGLE_CLIENT_ID) and "google" in CUSTOMER_LOGIN_METHODS
+
 OTP_LENGTH = 6
 OTP_TTL_SECONDS = env_int("OTP_TTL_SECONDS", 300)
 OTP_RESEND_COOLDOWN_SECONDS = env_int("OTP_RESEND_COOLDOWN_SECONDS", 30)
@@ -423,6 +432,8 @@ if IS_PRODUCTION and COMMERCE_ENABLED and "email" in NOTIFICATION_CHANNELS and E
     raise ImproperlyConfigured("Ordering is on in production: set EMAIL_PROVIDER to smtp or resend so order emails are really sent")
 if IS_PRODUCTION and COMMERCE_ENABLED and "whatsapp" in NOTIFICATION_CHANNELS and WHATSAPP_PROVIDER != "meta":
     raise ImproperlyConfigured("Ordering is on in production: set WHATSAPP_PROVIDER=meta so order updates are really sent")
+if IS_PRODUCTION and COMMERCE_ENABLED and not GOOGLE_LOGIN_ENABLED and "phone" not in CUSTOMER_LOGIN_METHODS:
+    raise ImproperlyConfigured("Ordering is on in production: set GOOGLE_CLIENT_ID so customers can sign in")
 ERROR_MONITORING_DSN = env_str("ERROR_MONITORING_DSN", "")
 
 # --- Internationalisation -----------------------------------------------------------

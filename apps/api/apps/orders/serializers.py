@@ -37,6 +37,8 @@ class CheckoutSerializer(serializers.Serializer):
             raise serializers.ValidationError({"email": ["Enter an email address for your order confirmation."]})
         if settings.WHATSAPP_UPDATES_REQUIRED:
             attrs["whatsapp_opt_in"] = True  # order updates are sent only on WhatsApp (shown at checkout)
+        elif "whatsapp" not in settings.NOTIFICATION_CHANNELS:
+            attrs["whatsapp_opt_in"] = False  # WhatsApp is switched off, so the customer was never asked
         return attrs
 
 

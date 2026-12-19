@@ -30,7 +30,7 @@ You do not usually need to send the calendar back. If we do need it, we will arr
 ## How refunds are paid
 - Refunds are paid back to the original payment method: the same UPI account, card, bank account or wallet you paid with. We cannot refund to a different account.
 - We start your refund within **2 working days** of approving it. Your bank usually credits it within **5 to 7 working days** after that; some card issuers take longer.
-- We confirm on WhatsApp when your refund has been issued. If you have not received it after 10 working days, contact us with your order ID and we will send you the bank reference number to check with your bank.
+- We confirm by email when your refund has been issued. If you have not received it after 10 working days, contact us with your order ID and we will send you the bank reference number to check with your bank.
 
 ## Contact
 Email: {{support_email}}

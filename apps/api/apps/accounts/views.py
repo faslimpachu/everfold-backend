@@ -9,9 +9,9 @@ from apps.audit.services import audit
 from common.permissions import IsCustomer
 from common.security import client_ip
 
-from . import services
+from . import google, services
 from .models import Address, AuthSession
-from .serializers import AddressSerializer, MeSerializer, OTPRequestSerializer, OTPVerifySerializer, SessionSerializer
+from .serializers import AddressSerializer, GoogleLoginSerializer, MeSerializer, OTPRequestSerializer, OTPVerifySerializer, SessionSerializer
 
 
 class CsrfView(APIView):
@@ -49,13 +49,33 @@ class OTPVerifyView(APIView):
         s = OTPVerifySerializer(data=request.data)
         s.is_valid(raise_exception=True)
         user = services.verify_otp(s.validated_data["phone"], s.validated_data["code"])
-        raw = services.create_session(user, request)
-        services.claim_guest_data(user, request.guest_key)
-        rotate_token(request._request)
-        audit("auth.login", user, actor=user, actor_type="staff" if user.is_staff else "customer", request=request)
-        response = Response({"user": MeSerializer(user).data})
-        services.set_auth_cookie(response, raw)
-        return response
+        return _customer_signed_in(request, user, "phone_code")
+
+
+def _customer_signed_in(request, user, method: str) -> Response:
+    raw = services.create_session(user, request)
+    services.claim_guest_data(user, request.guest_key)
+    rotate_token(request._request)
+    audit("auth.login", user, actor=user, actor_type="staff" if user.is_staff else "customer", request=request, changes={"method": method})
+    response = Response({"user": MeSerializer(user).data})
+    services.set_auth_cookie(response, raw)
+    return response
+
+
+class GoogleLoginView(APIView):
+    """Customer sign-in: the browser posts the ID token it got from Google. Never grants admin access."""
+
+    throttle_scope = "otp"
+
+    def get_throttles(self):
+        from common.throttling import ScopedRateThrottle
+
+        return [*super().get_throttles(), ScopedRateThrottle()]
+
+    def post(self, request):
+        s = GoogleLoginSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        return _customer_signed_in(request, google.google_login(s.validated_data["credential"]), "google")
 
 
 class StaffLoginView(APIView):

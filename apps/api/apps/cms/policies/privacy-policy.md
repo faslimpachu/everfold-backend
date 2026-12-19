@@ -4,8 +4,9 @@ The data fiduciary responsible for your data is {{legal_name}}.
 Address: {{business_address}}
 
 ## The data we collect
-- **Mobile number:** to sign you in with a one-time code, and to send order updates on WhatsApp.
-- **Name and email address:** for your order, invoice and customer support. Email is optional.
+- **Google account details:** if you choose Continue with Google, Google gives us your name, email address, profile picture link and a Google account ID. We use your name, email address and account ID to create your account and sign you in, and do not store the picture. We never see your Google password or get access to your Gmail, contacts or files.
+- **Mobile number:** for your order and delivery.
+- **Name and email address:** for your account, order, invoice, order updates and customer support.
 - **Delivery address and recipient's mobile number:** to deliver your order and issue a tax invoice.
 - **Photos you upload:** to print your calendar.
 - **Your designs, including names and special dates you add:** to create, preview and print your calendar.
@@ -31,7 +32,8 @@ We share only what each party needs to do its job:
 - **Razorpay**, our payment partner, to process payments and refunds.
 - **Printing and packing partners**, when a partner produces your order: your print files and order details.
 - **Courier partners**: the recipient's name, delivery address and mobile number.
-- **Meta (WhatsApp Business Platform)**, to send sign-in codes and order updates on WhatsApp, and our email provider when we email you.
+- **Google**, when you choose Continue with Google to sign in.
+- **Our email provider**, to send you order updates, and **Meta (WhatsApp)** when you contact us on WhatsApp.
 - **Cloud hosting and storage providers** that run our website, database and private photo storage. Some of these providers may store data on servers outside India. We use them under contracts that require them to protect it.
 - **Government and law enforcement authorities**, where the law requires it.
 
@@ -56,7 +58,7 @@ You have the right to:
 To use any of these rights, write to our Grievance Officer using the details below. We may need to verify your identity first. We respond within 30 days. If you are not satisfied with our response, you can complain to the Data Protection Board of India.
 
 ## Security
-We protect your data with encrypted connections (HTTPS), private storage for photos, sign-in codes instead of passwords, role-based staff access so that each person sees only what their job requires, and audit logs of staff actions. No system is completely secure. If a personal data breach affects you, we will inform you and the authorities as the law requires.
+We protect your data with encrypted connections (HTTPS), private storage for photos, Google sign-in instead of passwords for customers, role-based staff access so that each person sees only what their job requires, and audit logs of staff actions. No system is completely secure. If a personal data breach affects you, we will inform you and the authorities as the law requires.
 
 ## Children
 Our services are intended for adults. Parents and guardians may upload photos of their children to make a calendar for their family. We do not knowingly collect personal data from children under 18. If you believe a child has given us personal data, please contact us and we will delete it.

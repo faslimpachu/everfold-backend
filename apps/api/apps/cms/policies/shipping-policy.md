@@ -16,7 +16,7 @@ After dispatch, delivery usually takes **3 to 7 working days**, depending on you
 The delivery charge for your order is shown in your basket and at checkout before you pay.
 
 ## Order updates and tracking
-We send updates on WhatsApp to the mobile number you signed in with: when payment is confirmed, when your calendar goes to print, when it is dispatched (with the courier name and tracking number), when it is out for delivery and when it is delivered. You can also follow your order from your account or on the [Track your order](/track) page using your order ID and mobile number.
+We send updates to the email address on your order: when payment is confirmed, when your calendar goes to print, when it is dispatched (with the courier name and tracking number), when it is out for delivery and when it is delivered. You can also follow your order from your account or on the [Track your order](/track) page using your order ID and mobile number.
 
 ## Delays
 Courier delays, bad weather, strikes, public holidays and other events outside our control can delay delivery. If your order is delayed, we will keep you informed and work with the courier to resolve it. If an order has not arrived 10 working days after dispatch, contact us and we will investigate straight away.

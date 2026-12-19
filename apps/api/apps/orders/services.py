@@ -5,6 +5,7 @@ import json
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -159,7 +160,8 @@ def create_order_from_cart(request, data: dict) -> tuple[Order, bool]:
             user.email = order.email
         user.save(update_fields=["full_name", "email"])
         profile, _ = CustomerProfile.objects.get_or_create(user=user)
-        if order.whatsapp_opt_in != profile.whatsapp_opt_in or not profile.whatsapp_opt_in_at:
+        asked = "whatsapp" in settings.NOTIFICATION_CHANNELS
+        if asked and (order.whatsapp_opt_in != profile.whatsapp_opt_in or not profile.whatsapp_opt_in_at):
             # Remember the choice made at checkout (yes or no) as the customer's WhatsApp preference.
             profile.whatsapp_opt_in = order.whatsapp_opt_in
             profile.whatsapp_opt_in_at = now
@@ -182,6 +184,4 @@ def clear_ordered_items_from_cart(order: Order) -> None:
 
 
 def order_tracking_url(order: Order) -> str:
-    from django.conf import settings
-
     return f"{settings.SITE_URL}/track/{order.tracking_token}"
