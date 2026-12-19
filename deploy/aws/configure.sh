@@ -2,6 +2,7 @@
 # Creates .env.production: asks for the domains and WhatsApp keys, generates every other secret.
 #   ./configure.sh             first time
 #   ./configure.sh --whatsapp  re-enter only the three WhatsApp values (everything else is kept)
+#   ./configure.sh --email     connect the Hostinger mailbox that sends order emails (asks for its password, hidden)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -51,6 +52,56 @@ if [[ "${1:-}" == "--whatsapp" ]]; then
   apply_whatsapp
   echo "Saved. Apply it with: ./deploy.sh --no-pull   (or, if already running: docker compose --env-file .env.production up -d)"
   exit 0
+fi
+
+configure_email() {
+  local dc="docker compose --env-file .env.production" user host=smtp.hostinger.com port=465 pw="" try to
+  user="$(grep -E '^EMAIL_REPLY_TO=' .env.production | cut -d= -f2- | tr -d "\"' ")"; user="${user:-care@everfolds.shop}"
+  echo
+  echo "Connecting the mailbox ${user} (${host})."
+  echo "Type or paste its password (right-click pastes) and press Enter. Nothing shows while you type."
+  for try in 1 2 3; do
+    IFS= read -rsp "Mailbox password: " pw; echo
+    pw="${pw%$'\r'}"
+    if [[ -z "$pw" ]]; then echo "  Empty: please try again."; continue; fi
+    # the settings file keeps the value in single quotes, so every other character is stored exactly as typed
+    if [[ "$pw" == *"'"* || "$pw" == *\\* ]]; then echo "  This password contains ' or \\, which can't be stored here. Change it in Hostinger first."; return 1; fi
+    echo "  Checking with Hostinger..."
+    # the password goes through standard input, never on a command line
+    if printf '%s' "$pw" | $dc exec -T -e MAIL_USER="$user" -e MAIL_HOST="$host" -e MAIL_PORT="$port" api python -c '
+import os, smtplib, sys
+pw = sys.stdin.buffer.read().decode()
+try:
+    with smtplib.SMTP_SSL(os.environ["MAIL_HOST"], int(os.environ["MAIL_PORT"]), timeout=20) as s:
+        s.login(os.environ["MAIL_USER"], pw)
+except smtplib.SMTPAuthenticationError:
+    sys.exit("  Hostinger refused this password.")
+except Exception as exc:
+    sys.exit(f"  Could not check: {type(exc).__name__}")
+'; then break; fi
+    pw=""
+  done
+  [[ -n "$pw" ]] || { echo "Nothing was changed. Run ./configure.sh --email to try again."; return 1; }
+  cp .env.production "$HOME/env.production.bak-email-$(date +%Y%m%d%H%M%S)"
+  set_value EMAIL_HOST "$host"
+  set_value EMAIL_PORT "$port"
+  set_value EMAIL_HOST_USER "$user"
+  set_value EMAIL_HOST_PASSWORD "'$pw'"
+  set_value EMAIL_PROVIDER smtp
+  pw=""
+  echo "  Password accepted and saved. Restarting the API (about a minute)..."
+  $dc up -d >/dev/null 2>&1 || { echo "Restart failed: $dc logs --tail=50 api"; return 1; }
+  echo
+  read -rp "Send a test email to (your personal address, or Enter to send it to ${user}): " to
+  to="$(printf '%s' "${to:-$user}" | LC_ALL=C tr -cd 'A-Za-z0-9@._+-')"
+  $dc run --rm --no-deps -T api python manage.py email_check --to "$to" </dev/null && echo && echo "EMAIL SETUP DONE"
+}
+
+if [[ "${1:-}" == "--email" ]]; then
+  [[ -f .env.production ]] || { echo "No .env.production yet: run ./configure.sh first."; exit 1; }
+  umask 077
+  configure_email
+  exit $?
 fi
 
 if [[ -f .env.production ]]; then
