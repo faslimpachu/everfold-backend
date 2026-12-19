@@ -3,6 +3,7 @@
 #   ./configure.sh             first time
 #   ./configure.sh --whatsapp  re-enter only the three WhatsApp values (everything else is kept)
 #   ./configure.sh --email     connect the Hostinger mailbox that sends order emails (asks for its password, hidden)
+#   ./configure.sh --razorpay  save the live Razorpay keys (hidden, checked with Razorpay first). Ordering stays as it is
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -96,6 +97,56 @@ except Exception as exc:
   to="$(printf '%s' "${to:-$user}" | LC_ALL=C tr -cd 'A-Za-z0-9@._+-')"
   $dc run --rm --no-deps -T api python manage.py email_check --to "$to" </dev/null && echo && echo "EMAIL SETUP DONE"
 }
+
+configure_razorpay() {
+  local dc="docker compose --env-file .env.production" id="" secret="" hook="" try
+  echo
+  echo "Live Razorpay keys. Right-click pastes. The two secrets stay hidden while you paste."
+  for try in 1 2 3; do
+    read -rp "Key ID (starts with rzp_live_): " id; id="$(token "$id")"
+    if [[ ! "$id" =~ ^rzp_live_[A-Za-z0-9]{8,}$ ]]; then echo "  That is not a live Key ID."; id=""; continue; fi
+    read -rsp "Key Secret: " secret; echo; secret="$(token "$secret")"
+    if [[ -z "$secret" ]]; then echo "  Empty: please try again."; continue; fi
+    echo "  Checking with Razorpay (reads only, no payment is made)..."
+    # the secret goes through standard input, never on a command line
+    if printf '%s\n%s' "$id" "$secret" | $dc exec -T api python -c '
+import sys, requests
+key_id, secret = sys.stdin.read().split("\n")
+try:
+    r = requests.get("https://api.razorpay.com/v1/orders", params={"count": 1}, auth=(key_id, secret), timeout=20)
+except requests.RequestException as exc:
+    sys.exit(f"  Could not reach Razorpay: {type(exc).__name__}")
+if r.status_code != 200:
+    sys.exit(f"  Razorpay refused these keys (code {r.status_code}).")
+'; then break; fi
+    secret=""
+  done
+  [[ -n "$id" && -n "$secret" ]] || { echo "Nothing was changed. Run ./configure.sh --razorpay to try again."; return 1; }
+  echo "  Keys accepted."
+  for try in 1 2 3; do
+    read -rsp "Webhook secret (the same one you enter in Razorpay): " hook; echo; hook="$(token "$hook")"
+    [[ ${#hook} -ge 24 ]] && break
+    echo "  It must be at least 24 letters and digits."; hook=""
+  done
+  [[ -n "$hook" ]] || { echo "Nothing was changed. Run ./configure.sh --razorpay to try again."; return 1; }
+  cp .env.production "$HOME/env.production.bak-razorpay-$(date +%Y%m%d%H%M%S)"
+  set_value RAZORPAY_KEY_ID "$id"
+  set_value RAZORPAY_KEY_SECRET "$secret"
+  set_value RAZORPAY_WEBHOOK_SECRET "$hook"
+  set_value PAYMENT_PROVIDER razorpay
+  secret=""; hook=""
+  echo "  Saved. Restarting the API (about a minute)..."
+  $dc up -d >/dev/null 2>&1 || { echo "Restart failed: $dc logs --tail=50 api"; return 1; }
+  echo
+  echo "RAZORPAY SETUP DONE"
+}
+
+if [[ "${1:-}" == "--razorpay" ]]; then
+  [[ -f .env.production ]] || { echo "No .env.production yet: run ./configure.sh first."; exit 1; }
+  umask 077
+  configure_razorpay
+  exit $?
+fi
 
 if [[ "${1:-}" == "--email" ]]; then
   [[ -f .env.production ]] || { echo "No .env.production yet: run ./configure.sh first."; exit 1; }
