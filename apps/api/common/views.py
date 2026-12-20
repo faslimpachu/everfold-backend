@@ -9,7 +9,7 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from common.storage import LocalPrivateStorage, StorageError, guess_type, private_storage
+from common.storage import StorageError, guess_type, private_storage, unsign_media
 
 
 @api_view(["GET"])
@@ -42,13 +42,10 @@ def health_ready(request):
 
 
 def signed_media(request, token: str):
-    """Serve a private file from local storage after verifying a signed, expiring token."""
-    storage = private_storage()
-    if not isinstance(storage, LocalPrivateStorage):
-        raise Http404
+    """Serve a private file after verifying a signed, expiring token."""
     try:
-        payload = LocalPrivateStorage.unsign(token)
-        data = storage.read(payload["k"])
+        payload = unsign_media(token)
+        data = private_storage().read(payload["k"])
     except (signing.BadSignature, signing.SignatureExpired, StorageError, KeyError):
         raise Http404 from None
     response = HttpResponse(data, content_type=guess_type(payload["k"]))

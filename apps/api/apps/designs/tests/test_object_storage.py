@@ -58,6 +58,31 @@ def test_signed_url_expires(s3):
     assert "attachment" in q["response-content-disposition"][0]
 
 
+def test_aws_links_use_the_regional_address(s3, settings):
+    settings.S3_REGION = "ap-southeast-2"
+    url = S3PrivateStorage().signed_url("print/a.pdf", download_name="a.pdf")
+    assert urlparse(url).netloc == "private-test.s3.ap-southeast-2.amazonaws.com"
+    settings.S3_ENDPOINT_URL = "https://account.r2.cloudflarestorage.com"
+    assert urlparse(S3PrivateStorage().signed_url("print/a.pdf", download_name="a.pdf")).netloc.endswith("account.r2.cloudflarestorage.com")
+
+
+def test_page_images_come_through_our_own_domain(s3, settings, client):
+    settings.PRIVATE_STORAGE_BACKEND = "s3"
+    reset_private_storage()
+    try:
+        st = S3PrivateStorage()
+        st.save("guest/a/photo.jpg", b"jpeg-bytes", "image/jpeg")
+        url = st.signed_url("guest/a/photo.jpg")
+        assert url.startswith("/api/v1/media/")
+        r = client.get(url)
+        assert (r.status_code, r.content, r["Content-Type"]) == (200, b"jpeg-bytes", "image/jpeg")
+        assert "private" in r["Cache-Control"]
+        assert client.get(url[:-3] + "xyz").status_code == 404
+        assert client.get(st.signed_url("guest/a/gone.jpg")).status_code == 404
+    finally:
+        reset_private_storage()
+
+
 def test_missing_object_vs_storage_failure(s3, settings):
     st = S3PrivateStorage()
     assert st.exists("nope") is False
