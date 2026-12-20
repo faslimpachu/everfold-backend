@@ -9,7 +9,7 @@ from django.db import migrations
 SITE = {
     "seo_title": "Personalised Photo Calendars Online",
     "seo_description": "Create a personalised photo calendar with your favourite pictures, birthdays and anniversaries. "
-                       "Wall, desk and family calendars, delivered across Kerala and India.",
+                       "Desk calendars for family, couples and work, delivered across India.",
 }
 
 PAGES = {
