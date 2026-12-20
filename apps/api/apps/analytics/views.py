@@ -109,7 +109,7 @@ class ReportsView(APIView):
             "contribution_margin": _money(net - production_cost - shipping_cost),
             "product_performance": [{"product": p["product_name"], "units": p["units"], "revenue": _money(p["revenue"]),
                                      "margin": _money((p["revenue"] or 0) - (p["cost"] or 0))} for p in products],
-            "notes": "Revenue is GST-inclusive. Contribution margin = revenue − refunds − production cost − courier cost.",
+            "notes": "Contribution margin = revenue − refunds − production cost − courier cost.",
         })
 
 

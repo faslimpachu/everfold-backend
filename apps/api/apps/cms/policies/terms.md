@@ -35,7 +35,7 @@ We may refuse or cancel an order, with a full refund, if it contains content tha
 Our templates, layouts, illustrations, typography, photography, website and brand belong to Everfold or our licensors. You may use our templates to create calendars ordered through this website for your personal or business use. You may not copy, resell, redistribute or reproduce our templates or design assets in any other way.
 
 ## 8. Prices and payment
-- Prices are in Indian Rupees and include GST. Shipping charges, discounts and the final amount are shown before you pay.
+- Prices are in Indian Rupees. Shipping charges, discounts and the final amount are shown before you pay.
 - Payments are processed by our payment partner, Razorpay, by UPI, debit and credit card, net banking or wallet. We never see or store your full card number, UPI PIN or banking password.
 - If a price is clearly shown in error, we may cancel the affected order and refund you in full, even after confirmation.
 - Discount codes are subject to their stated conditions, cannot be exchanged for cash and may be withdrawn at any time. Only one code applies per order unless stated otherwise.

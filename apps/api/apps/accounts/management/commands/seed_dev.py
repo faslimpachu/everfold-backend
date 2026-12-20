@@ -83,7 +83,7 @@ PRODUCTS = [
         "featured": False, "bestseller": False, "gift": False,
         "variants": [("A4 Wall", "CAL-CORP-A4", "A4P", 210, 297, 6, "699", None, "240", True),
                      ("A5 Desk", "CAL-CORP-DESK", "DESK", 210, 148, 5, "549", None, "180", False)],
-        "highlights": ["Your logo and brand colours", "Company milestones on the dates", "Volume pricing available", "GST invoice"],
+        "highlights": ["Your logo and brand colours", "Company milestones on the dates", "Volume pricing available"],
     },
 ]
 
@@ -147,7 +147,7 @@ SECTIONS = [
     ("bestsellers", "bestsellers", "Best sellers", "Customer favourites", "", "", "", "", "", {}),
     ("gifting", "gifting", "Gifting", "The gift they'll use every single day", "Grandparents, new parents, couples, teachers, a personalised calendar keeps your memories on their wall all year.",
      "Shop gifts", "/products?gift=1", "", "", {}),
-    ("corporate", "corporate", "For businesses", "Corporate calendars with your brand", "Bulk orders with your logo, colours and company milestones. GST invoice included.",
+    ("corporate", "corporate", "For businesses", "Corporate calendars with your brand", "Bulk orders with your logo, colours and company milestones. Invoice included.",
      "Explore corporate calendars", "/products/corporate-calendar", "Contact us", "/contact", {}),
     ("testimonials", "testimonials", "Reviews", "Loved on walls across India", "", "", "", "", "", {}),
     ("faqs", "faqs", "FAQs", "Questions, answered", "", "All FAQs", "/faqs", "", "", {}),

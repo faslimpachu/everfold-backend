@@ -43,7 +43,7 @@ class SiteSettings(TimeStampedModel):
     service_area = models.CharField(max_length=160, blank=True, help_text="e.g. Delivering across India")
     google_business_url = models.URLField(blank=True, help_text="Google Business Profile link, if the business has one")
     google_site_verification = models.CharField(max_length=100, blank=True, help_text="Search Console HTML-tag verification token")
-    price_note = models.CharField(max_length=120, default="Prices include GST")
+    price_note = models.CharField(max_length=120, blank=True, default="", help_text="Shown in the footer and on invoices. Mention GST only when the business is registered")
     rights_declaration = models.TextField(
         default="I confirm that I own or have permission to use and print every photo and artwork I upload, "
         "and that they do not infringe anyone's rights."
