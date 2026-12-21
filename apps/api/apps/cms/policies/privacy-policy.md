@@ -13,6 +13,7 @@ Address: {{business_address}}
 - **Order and payment records:** amount, status and payment reference, for payment, refunds, accounting and support. We never receive your full card number, UPI PIN or banking password; Razorpay handles payment details.
 - **Messages you send us:** through the contact form, WhatsApp or email, so we can help you.
 - **Technical data:** IP address, device and browser type, and essential cookies, to keep you signed in, protect the website and prevent fraud.
+- **Advertising data, only if you choose Allow in our cookie banner:** the Meta Pixel tells Meta (Facebook and Instagram) which pages you visit and when you view a calendar, add one to your basket, start checkout or buy, with the product and order value, along with your IP address, browser details and Meta's cookies. We use this to measure our ads and to show them to people likely to be interested. We never send Meta your photos, designs, name, email address, phone number or delivery address.
 
 We collect only what we need for these purposes.
 
@@ -34,6 +35,7 @@ We share only what each party needs to do its job:
 - **Courier partners**: the recipient's name, delivery address and mobile number.
 - **Google**, when you choose Continue with Google to sign in.
 - **Our email provider**, to send you order updates, and **Meta (WhatsApp)** when you contact us on WhatsApp.
+- **Meta (Facebook and Instagram)**, only if you allow advertising cookies: the advertising data described above. Meta also uses it under its own privacy policy. You can change your choice at any time with Cookie settings at the bottom of every page.
 - **Cloud hosting and storage providers** that run our website, database and private photo storage. Some of these providers may store data on servers outside India. We use them under contracts that require them to protect it.
 - **Government and law enforcement authorities**, where the law requires it.
 
@@ -64,7 +66,7 @@ We protect your data with encrypted connections (HTTPS), private storage for pho
 Our services are intended for adults. Parents and guardians may upload photos of their children to make a calendar for their family. We do not knowingly collect personal data from children under 18. If you believe a child has given us personal data, please contact us and we will delete it.
 
 ## Cookies
-We use only essential cookies and browser storage. We do not use advertising or analytics cookies. See our [Cookie policy](/cookie-policy).
+We use essential cookies and browser storage. Advertising cookies (the Meta Pixel) are used only if you choose Allow in our cookie banner. See our [Cookie policy](/cookie-policy).
 
 ## Grievance Officer
 - Name: {{grievance_officer}}
